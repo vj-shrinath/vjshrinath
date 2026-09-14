@@ -15,7 +15,7 @@ export const CONTACT = {
   resumeUrl: 'https://drive.google.com/uc?export=download&id=1-dzaN-gkwBTJhpG9H_2bL_5RXvRBUug_',
   recommendationUrl: 'https://drive.google.com/file/d/1N910necY-P8yBLRnmzX0inmiH6R21ZGP/view?usp=sharing',
   location: 'Pune, Maharashtra, India',
-  baseUrl: 'https://vjshrinath.vercel.app',
+  baseUrl: 'https://vjshrinath.pages.dev',
 } as const;
 
 export const WHATSAPP_MESSAGES = {

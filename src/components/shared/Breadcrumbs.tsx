@@ -18,7 +18,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
       '@type': 'ListItem',
       position: index + 1,
       name: item.label,
-      ...(item.href ? { item: `https://vjshrinath.vercel.app${item.href}` } : {}),
+      ...(item.href ? { item: `https://vjshrinath.pages.dev${item.href}` } : {}),
     })),
   };
 

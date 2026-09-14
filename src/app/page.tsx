@@ -19,12 +19,12 @@ export const metadata: Metadata = {
   title: 'Freelance Web Developer in India | Vijay Shrinath',
   description: 'Hire a freelance web developer in India. I build fast, scalable websites, web applications, and mobile apps for businesses, startups, and founders. React, Next.js, Flutter, and full-stack development.',
   alternates: {
-    canonical: 'https://vjshrinath.vercel.app',
+    canonical: 'https://vjshrinath.pages.dev',
   },
   openGraph: {
     title: 'Freelance Web Developer in India | Vijay Shrinath',
     description: 'I build fast, scalable websites and web applications for businesses and startups. Custom web development, React, Next.js, Flutter, and full-stack solutions.',
-    url: 'https://vjshrinath.vercel.app',
+    url: 'https://vjshrinath.pages.dev',
   },
 };
 

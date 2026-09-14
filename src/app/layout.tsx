@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vjshrinath.vercel.app"),
+  metadataBase: new URL("https://vjshrinath.pages.dev"),
   title: {
     default: "Freelance Web Developer in India | Vijay Shrinath",
     template: "%s | Vijay Shrinath",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Freelance Web Developer in India | Vijay Shrinath",
     description: "I build fast, scalable websites and web applications for businesses and startups. Custom web development, React, Next.js, Flutter, and full-stack solutions.",
-    url: "https://vjshrinath.vercel.app",
+    url: "https://vjshrinath.pages.dev",
     siteName: "Vijay Shrinath — Web Developer",
     images: [
       {
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://vjshrinath.vercel.app",
+    canonical: "https://vjshrinath.pages.dev",
   },
 };
 
@@ -85,8 +85,8 @@ export default function RootLayout({
             "@type": "Person",
             "name": "Vijay Gopal Shrinath",
             "alternateName": "Vijay Shrinath",
-            "url": "https://vjshrinath.vercel.app",
-            "image": "https://vjshrinath.vercel.app/profile-photo.jpeg",
+            "url": "https://vjshrinath.pages.dev",
+            "image": "https://vjshrinath.pages.dev/profile-photo.jpeg",
             "sameAs": [
               "https://github.com/vj-shrinath",
               "https://linkedin.com/in/vjshrinath",
@@ -105,7 +105,7 @@ export default function RootLayout({
             "telephone": "+91-8668439274",
             "mainEntityOfPage": {
               "@type": "WebPage",
-              "@id": "https://vjshrinath.vercel.app"
+              "@id": "https://vjshrinath.pages.dev"
             }
           })}
         </Script>
@@ -114,7 +114,7 @@ export default function RootLayout({
             "@context": "https://schema.org",
             "@type": "WebSite",
             "name": "Vijay Shrinath — Freelance Web Developer",
-            "url": "https://vjshrinath.vercel.app"
+            "url": "https://vjshrinath.pages.dev"
           })}
         </Script>
       </head>
