@@ -4,91 +4,119 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
 
     --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    --card-foreground: 222.2 84% 4.9%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
+    --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 243 75% 59%; /* Rich Indigo */
-    --primary-foreground: 210 20% 98%;
+    --primary: 256 82% 58%;
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 220 14.3% 95.9%;
-    --secondary-foreground: 220.9 39.3% 11%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
 
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 262 83% 58%; /* Vibrant Violet */
-    --accent-foreground: 210 20% 98%;
+    --accent: 195 90% 48%; /* Cyan */
+    --accent-foreground: 222.2 47.4% 11.2%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 20% 98%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 243 75% 59%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 256 82% 58%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
   }
 
   .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
+    --background: 240 10% 4%; /* Deep, almost black space */
+    --foreground: 0 0% 98%;
 
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 210 20% 98%;
+    --card: 240 7% 9%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 210 20% 98%;
+    --popover: 240 7% 9%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 263.4 70% 50.4%;
-    --primary-foreground: 210 20% 98%;
+    --primary: 260 100% 65%; /* Vibrant Violet */
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
+    --secondary: 240 6% 15%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
+    --muted: 240 6% 15%;
+    --muted-foreground: 240 5% 65%;
 
-    --accent: 263.4 70% 50.4%;
-    --accent-foreground: 210 20% 98%;
+    --accent: 190 100% 60%; /* Stunning Cyan/Teal */
+    --accent-foreground: 210 40% 98%;
 
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 263.4 70% 50.4%;
+    --border: 240 6% 15%;
+    --input: 240 6% 15%;
+    --ring: 260 100% 65%;
   }
 }
 
 @layer base {
   * {
-    @apply border-border selection:bg-primary selection:text-primary-foreground;
+    @apply border-border selection:bg-primary/30 selection:text-primary-foreground;
   }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+    background-image: radial-gradient(circle at top center, rgba(139, 92, 246, 0.05), transparent 40%),
+                      radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.05), transparent 40%);
+    background-attachment: fixed;
   }
 }
 
 @layer components {
+  /* Premium Glassmorphism */
   .glass {
-    @apply bg-white/10 backdrop-blur-md border border-white/20 shadow-xl;
+    @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl;
   }
-  .glass-dark {
-    @apply bg-black/40 backdrop-blur-xl border border-white/10 shadow-2xl;
+  .glass-card {
+    @apply relative overflow-hidden bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl transition-all duration-300 hover:border-white/20 hover:bg-white/10;
   }
+  .glass-card::before {
+    content: "";
+    @apply absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-0 transition-opacity duration-500 ease-in-out pointer-events-none;
+  }
+  .glass-card:hover::before {
+    @apply opacity-50;
+  }
+
+  /* Stunning Text Gradients */
   .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary background-animate;
   }
+  .text-gradient-soft {
+    @apply bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/50;
+  }
+  
   .background-animate {
     background-size: 200% 200%;
-    animation: gradient-x 8s ease infinite;
+    animation: gradient-x 6s ease-in-out infinite;
+  }
+
+  /* Premium Buttons */
+  .btn-premium {
+    @apply relative inline-flex h-14 items-center justify-center overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background;
+  }
+  .btn-premium-inner {
+    @apply inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-background px-8 py-1 text-sm font-medium text-foreground backdrop-blur-3xl transition-all duration-300 group-hover:bg-background/80 group-hover:text-primary;
+  }
+  .btn-premium-bg {
+    @apply absolute inset-[-1000%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,hsl(var(--primary))_0%,hsl(var(--accent))_50%,hsl(var(--primary))_100%)];
   }
 }
 
@@ -97,15 +125,25 @@
   50% { background-position: 100% 50%; }
 }
 
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 ::-webkit-scrollbar-track {
-  @apply bg-background;
+  @apply bg-transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/20 rounded-full border-2 border-transparent bg-clip-padding hover:bg-muted-foreground/40 transition-colors;
+  @apply bg-white/10 rounded-full border border-white/5 hover:bg-white/20 transition-all;
 }
 
 html {
@@ -125,12 +163,12 @@ html {
     scroll-behavior: auto !important;
   }
   
-  .background-animate {
+  .background-animate, .animate-float {
     animation: none;
   }
 }
 
 /* Focus visible styles */
 :focus-visible {
-  @apply outline-2 outline-primary/50 outline-offset-2;
+  @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
 }

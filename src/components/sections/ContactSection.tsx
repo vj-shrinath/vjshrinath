@@ -78,7 +78,7 @@ export default function ContactSection() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="lg:col-span-3 p-8 md:p-10 rounded-[2.5rem] glass-dark border border-white/5 shadow-2xl"
+            className="lg:col-span-3 p-8 md:p-10 rounded-[2.5rem] glass-card"
           >
             <ProjectEnquiryForm />
           </motion.div>

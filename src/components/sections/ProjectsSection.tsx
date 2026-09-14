@@ -27,9 +27,10 @@ export default function ProjectsSection() {
               key={category}
               onClick={() => setActiveCategory(category)}
               aria-pressed={activeCategory === category}
-              className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${activeCategory === category
-                ? 'bg-primary text-primary-foreground shadow-md transform scale-105'
-                : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+              className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 backdrop-blur-md border ${
+                activeCategory === category
+                ? 'bg-gradient-to-r from-primary to-accent text-white border-white/20 shadow-[0_0_20px_rgba(var(--primary),0.5)] transform scale-105'
+                : 'bg-white/5 text-muted-foreground border-white/10 hover:bg-white/10 hover:text-white hover:border-white/20'
                 }`}
             >
               {category}

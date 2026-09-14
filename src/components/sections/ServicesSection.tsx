@@ -27,29 +27,31 @@ export default function ServicesSection() {
               >
                 <Link
                   href={`/${service.slug}`}
-                  className="group block h-full p-1 rounded-3xl bg-gradient-to-tr from-white/5 to-white/10 hover:from-primary/20 hover:to-accent/20 transition-all duration-500"
+                  className="group block h-full outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl"
                 >
-                  <div className="h-full p-8 rounded-[22px] glass-dark border border-white/5 flex flex-col relative overflow-hidden">
-                    <div className="flex items-start gap-5 mb-4">
-                      <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                        <Icon className="h-6 w-6 text-primary" />
+                  <div className="h-full p-8 glass-card flex flex-col relative overflow-hidden">
+                    <div className="flex flex-col flex-grow relative z-10">
+                      <div className="flex items-start gap-5 mb-4">
+                        <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-primary/20 group-hover:border-primary/30 transition-all shadow-lg">
+                          <Icon className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="text-xl font-bold font-headline text-white group-hover:text-primary transition-colors leading-tight">
+                            {service.title}
+                          </h3>
+                        </div>
                       </div>
-                      <div className="flex-1">
-                        <h3 className="text-xl font-bold font-headline text-white group-hover:text-primary transition-colors leading-tight">
-                          {service.title}
-                        </h3>
+
+                      <p className="text-muted-foreground text-sm leading-relaxed flex-grow mb-6">
+                        {service.description}
+                      </p>
+                      
+                      <div className="flex items-center gap-2 text-primary text-sm font-semibold group-hover:translate-x-1 transition-transform">
+                        Learn More <ArrowRight className="h-4 w-4 opacity-70" />
                       </div>
                     </div>
 
-                    <p className="text-muted-foreground text-sm leading-relaxed flex-grow mb-6">
-                      {service.description}
-                    </p>
-                    
-                    <div className="flex items-center gap-2 text-primary text-sm font-semibold group-hover:translate-x-1 transition-transform">
-                      Learn More <ArrowRight className="h-4 w-4" />
-                    </div>
-
-                    <span className="absolute bottom-[-20%] right-[-5%] text-8xl font-black text-white/[0.02] pointer-events-none group-hover:text-primary/[0.05] transition-colors italic" aria-hidden="true">
+                    <span className="absolute bottom-[-10%] right-[-5%] text-8xl font-black text-white/[0.02] pointer-events-none group-hover:text-primary/[0.05] transition-colors italic z-0" aria-hidden="true">
                       0{index + 1}
                     </span>
                   </div>

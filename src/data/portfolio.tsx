@@ -93,6 +93,18 @@ export interface Project {
 
 export const projects: Project[] = [
     {
+        title: 'AARI Work Designs - Tracing Studio',
+        shortTitle: 'Tracing Studio',
+        description: 'An interactive online tracing tool that allows users to upload custom designs, adjust sizes, lock the screen, and trace directly onto fabric. Features a full-screen trace mode, text writing, and design templates.',
+        imageUrl: '/images/aari-tracing.png',
+        imageHint: 'AARI Work Designs online tracing tool interface',
+        tags: ['Next.js', 'React', 'Interactive Tool', 'Canvas'],
+        category: 'Web App',
+        liveUrl: 'https://aariworkdesigns.com/en/trace',
+        isFeatured: true,
+        serviceRelevance: ['web-app-development', 'react-development', 'full-stack-development'],
+    },
+    {
         title: 'Power Soul Fitness',
         shortTitle: 'Power Soul Fitness',
         description: 'A full-stack fitness platform featuring immersive social features, dual-platform admin suite (Web CMS & Flutter App), Edge Runtime optimization, and custom client-side image compression reducing storage costs by 70%.',

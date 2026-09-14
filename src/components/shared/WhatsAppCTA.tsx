@@ -36,10 +36,10 @@ export default function WhatsAppCTA({
   const baseStyles = 'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
   const variants = {
-    primary: 'bg-primary hover:bg-primary/90 text-white shadow-[0_10px_40px_-10px_rgba(var(--primary),0.5)] hover:scale-105 active:scale-95',
-    outline: 'border border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/60',
+    primary: 'relative bg-gradient-to-r from-primary via-accent to-primary background-animate text-white shadow-[0_0_40px_-10px_rgba(var(--primary),0.8)] hover:shadow-[0_0_60px_-10px_rgba(var(--primary),1)] hover:scale-105 active:scale-95 transition-all outline-none border border-white/20',
+    outline: 'border border-primary/50 text-foreground bg-primary/5 backdrop-blur-md hover:bg-primary/20 hover:border-primary shadow-[0_0_20px_-10px_rgba(var(--primary),0.3)] hover:scale-105 active:scale-95',
     ghost: 'text-primary hover:bg-primary/10',
-    floating: 'bg-[#25D366] hover:bg-[#128C7E] text-white shadow-2xl hover:scale-110 active:scale-95 fixed bottom-6 right-6 z-50 rounded-full !p-4',
+    floating: 'bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white shadow-[0_0_30px_rgba(37,211,102,0.4)] hover:shadow-[0_0_50px_rgba(37,211,102,0.6)] hover:scale-110 active:scale-95 fixed bottom-6 right-6 z-50 rounded-full !p-4 border border-white/20',
   };
 
   const sizes = {

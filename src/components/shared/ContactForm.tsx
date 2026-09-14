@@ -76,7 +76,7 @@ export default function ProjectEnquiryForm({ className }: ProjectEnquiryFormProp
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: "036f060f-e613-4017-be1b-32ba15804791",
+          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "036f060f-e613-4017-be1b-32ba15804791",
           ...data,
           from_name: data.name,
           subject: `Project Enquiry: ${data.projectType} — ${data.name}`,

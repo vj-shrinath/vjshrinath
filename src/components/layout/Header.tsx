@@ -46,8 +46,8 @@ export default function Header() {
     >
       <div
         className={cn(
-          "container mx-auto max-w-7xl rounded-full transition-all duration-500 border border-white/5",
-          isScrolled ? "glass-dark shadow-2xl py-2" : "bg-transparent py-4"
+          "container mx-auto max-w-7xl rounded-full transition-all duration-500 border border-transparent backdrop-blur-xl",
+          isScrolled ? "bg-background/40 shadow-[0_8px_32px_rgba(0,0,0,0.5)] border-white/10 py-2" : "bg-transparent py-4"
         )}
       >
         <div className="flex items-center justify-between px-6">
@@ -92,7 +92,7 @@ export default function Header() {
                 {item.children && (
                   <div
                     className={cn(
-                      "absolute top-full left-0 mt-2 w-56 glass-dark rounded-2xl border border-white/10 p-2 shadow-2xl transition-all duration-200",
+                      "absolute top-full left-0 mt-2 w-56 glass-card rounded-2xl p-2 shadow-2xl transition-all duration-200 z-50",
                       openDropdown === item.label ? "opacity-100 visible translate-y-0" : "opacity-0 invisible -translate-y-2"
                     )}
                     onMouseEnter={() => setOpenDropdown(item.label)}
@@ -145,7 +145,7 @@ export default function Header() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="lg:hidden absolute top-full left-4 right-4 mt-4 glass-dark rounded-3xl border border-white/10 p-6 shadow-2xl"
+            className="lg:hidden absolute top-full left-4 right-4 mt-4 glass-card rounded-3xl p-6 shadow-2xl z-50"
             role="dialog"
             aria-label="Mobile navigation"
           >

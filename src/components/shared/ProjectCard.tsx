@@ -21,7 +21,7 @@ export default function ProjectCard({ title, description, imageUrl, imageHint, t
     <motion.div
       whileHover={{ y: -10 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="group relative flex flex-col h-full rounded-2xl overflow-hidden glass-dark border border-white/5 hover:border-primary/50 transition-colors duration-500 shadow-2xl"
+      className="group relative flex flex-col h-full overflow-hidden glass-card rounded-2xl"
     >
       <div className="aspect-video overflow-hidden relative">
         <Image 
