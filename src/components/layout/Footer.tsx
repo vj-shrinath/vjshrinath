@@ -1,67 +1,84 @@
 import { Github, Linkedin, Mail, Instagram } from 'lucide-react';
 import Link from 'next/link';
-
-const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    {...props}
-  >
-    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-  </svg>
-);
+import { CONTACT, services } from '@/data/portfolio';
+import { WhatsAppSvg } from '@/components/shared/WhatsAppCTA';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="py-20 bg-background border-t border-white/5">
+    <footer className="py-16 bg-background border-t border-white/5" role="contentinfo">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="text-center md:text-left">
-            <h2 className="text-2xl font-black font-headline text-white mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+          {/* Brand */}
+          <div>
+            <h2 className="text-2xl font-black font-headline text-white mb-3">
               Vijay<span className="text-primary">.</span>S
             </h2>
-            <p className="text-muted-foreground text-sm max-w-xs">
-              Crafting high-quality digital experiences with passion and precision.
+            <p className="text-muted-foreground text-sm max-w-xs leading-relaxed mb-4">
+              Freelance web developer in Pune, India. Building fast, scalable websites and applications for businesses and startups.
             </p>
+            <div className="flex items-center space-x-3">
+              <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all" aria-label="GitHub profile">
+                <Github size={18} />
+              </a>
+              <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all" aria-label="LinkedIn profile">
+                <Linkedin size={18} />
+              </a>
+              <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all" aria-label="Instagram profile">
+                <Instagram size={18} />
+              </a>
+              <a href={CONTACT.whatsappUrl()} target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all" aria-label="WhatsApp">
+                <WhatsAppSvg className="w-[18px] h-[18px]" />
+              </a>
+              <a href={`mailto:${CONTACT.email}`} className="p-2.5 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all" aria-label="Email">
+                <Mail size={18} />
+              </a>
+            </div>
           </div>
 
-          <div className="flex flex-col items-center md:items-end gap-6">
-            <div className="flex items-center space-x-5">
-              <Link href="https://github.com/vj-shrinath" target="_blank" className="p-3 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all duration-300">
-                <Github size={20} />
-              </Link>
-              <Link href="https://linkedin.com/in/vjshrinath" target="_blank" className="p-3 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all duration-300">
-                <Linkedin size={20} />
-              </Link>
-              <Link href="https://instagram.com/vjshrinath" target="_blank" className="p-3 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all duration-300">
-                <Instagram size={20} />
-              </Link>
-              <Link href="https://wa.me/918668439274" target="_blank" className="p-3 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all duration-300">
-                <WhatsAppIcon />
-              </Link>
-              <Link href="mailto:vjshrinath@outlook.com" className="p-3 rounded-full glass-dark hover:bg-primary/20 hover:text-primary transition-all duration-300">
-                <Mail size={20} />
-              </Link>
-            </div>
-            
-            <div className="text-center md:text-right space-y-1">
-              <p className="text-xs text-muted-foreground">
-                &copy; {currentYear} Vijay Gopal Shrinath. All rights reserved.
-              </p>
-              <p className="text-[10px] text-muted-foreground/50 uppercase tracking-widest font-bold">
-                Built with Next.js & Framer Motion
-              </p>
-            </div>
+          {/* Services */}
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-widest text-white/50 mb-4">Services</h3>
+            <nav aria-label="Footer services navigation">
+              <ul className="space-y-2.5">
+                {services.map((service) => (
+                  <li key={service.slug}>
+                    <Link href={`/${service.slug}`} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                      {service.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
+
+          {/* Links */}
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-widest text-white/50 mb-4">Quick Links</h3>
+            <nav aria-label="Footer quick links navigation">
+              <ul className="space-y-2.5">
+                <li><Link href="/" className="text-sm text-muted-foreground hover:text-primary transition-colors">Home</Link></li>
+                <li><Link href="/#projects" className="text-sm text-muted-foreground hover:text-primary transition-colors">Projects</Link></li>
+                <li><Link href="/about" className="text-sm text-muted-foreground hover:text-primary transition-colors">About</Link></li>
+                <li><Link href="/contact" className="text-sm text-muted-foreground hover:text-primary transition-colors">Contact</Link></li>
+                <li>
+                  <a href={CONTACT.resumeUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                    Resume
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+
+        <div className="border-t border-white/5 pt-8 text-center space-y-2">
+          <p className="text-xs text-muted-foreground">
+            &copy; {currentYear} Vijay Gopal Shrinath. All rights reserved.
+          </p>
+          <p className="text-[10px] text-muted-foreground/50 uppercase tracking-widest font-bold">
+            Built with Next.js & React
+          </p>
         </div>
       </div>
     </footer>

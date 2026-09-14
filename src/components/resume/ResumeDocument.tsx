@@ -1,6 +1,6 @@
 import React from 'react';
 import { Page, Text, View, Document, StyleSheet, Link } from '@react-pdf/renderer';
-import { aboutMeText, skillsData, softwareProjects, marketingProjects } from '@/data/portfolio';
+import { aboutMeText, skillsData, projects, CONTACT } from '@/data/portfolio';
 
 // Create styles
 const styles = StyleSheet.create({
@@ -95,18 +95,17 @@ export const ResumeDocument = () => (
             {/* Header */}
             <View style={styles.header}>
                 <Text style={styles.name}>Vijay Gopal Shrinath</Text>
-                <Text style={styles.role}>Web Developer & Digital Marketer</Text>
+                <Text style={styles.role}>Freelance Web Developer</Text>
                 <View style={styles.contact}>
-                    <Text>Available for work</Text>
-                    {/* Add contact info here if available in data, otherwise placeholder */}
-                    {/* <Text>email@example.com | (123) 456-7890 | linkedin.com/in/vijay-shrinath</Text> */}
+                    <Text>{CONTACT.location}</Text>
+                    <Text>{CONTACT.email} | {CONTACT.phone}</Text>
                 </View>
             </View>
 
             {/* Summary */}
             <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Summary</Text>
-                <Text style={styles.text}>{aboutMeText}</Text>
+                <Text style={styles.text}>{aboutMeText.replace(/\n\n/g, ' ')}</Text>
             </View>
 
             {/* Skills */}
@@ -125,10 +124,10 @@ export const ResumeDocument = () => (
             {/* Projects */}
             <View style={styles.section}>
                 <Text style={styles.sectionTitle}>Key Projects</Text>
-                {softwareProjects.slice(0, 4).map((project, index) => (
+                {projects.slice(0, 6).map((project, index) => (
                     <View key={index} style={styles.projectItem}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                            <Text style={styles.projectTitle}>{project.title}</Text>
+                            <Text style={styles.projectTitle}>{project.title} - <Text style={{fontWeight: 'normal', color: '#666'}}>{project.tags.join(', ')}</Text></Text>
                             {project.liveUrl && project.liveUrl !== '#' && (
                                 <Link src={project.liveUrl} style={styles.projectLink}>Live Demo</Link>
                             )}
@@ -137,18 +136,6 @@ export const ResumeDocument = () => (
                     </View>
                 ))}
             </View>
-
-            {/* Marketing Projects */}
-            <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Marketing Achievements</Text>
-                {marketingProjects.slice(0, 3).map((project, index) => (
-                    <View key={index} style={styles.projectItem}>
-                        <Text style={styles.projectTitle}>{project.title}</Text>
-                        <Text style={styles.projectDesc}>{project.description}</Text>
-                    </View>
-                ))}
-            </View>
-
         </Page>
     </Document>
 );

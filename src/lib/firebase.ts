@@ -1,6 +1,5 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from './firebaseConfig';
-import type { PortfolioData } from '@/types/portfolio';
 
 const PROFILES_COLLECTION = 'portfolios';
 
@@ -9,14 +8,14 @@ const PROFILES_COLLECTION = 'portfolios';
  * @param portfolioId - The unique ID of the portfolio to fetch.
  * @returns A promise that resolves to the portfolio data, or null if not found.
  */
-export async function getPortfolio(portfolioId: string): Promise<PortfolioData | null> {
+export async function getPortfolio(portfolioId: string): Promise<any | null> {
   try {
     const docRef = doc(db, PROFILES_COLLECTION, portfolioId);
     const docSnap = await getDoc(docRef);
 
     if (docSnap.exists()) {
       console.log("Document data:", docSnap.data());
-      return docSnap.data() as PortfolioData;
+      return docSnap.data() as any;
     } else {
       console.log("No such document!");
       return null;
@@ -33,7 +32,7 @@ export async function getPortfolio(portfolioId: string): Promise<PortfolioData |
  * @param data - The portfolio data to save.
  * @returns A promise that resolves when the operation is complete.
  */
-export async function savePortfolio(portfolioId: string, data: PortfolioData): Promise<void> {
+export async function savePortfolio(portfolioId: string, data: any): Promise<void> {
   try {
     const docRef = doc(db, PROFILES_COLLECTION, portfolioId);
     await setDoc(docRef, data, { merge: true }); // Use merge to prevent overwriting

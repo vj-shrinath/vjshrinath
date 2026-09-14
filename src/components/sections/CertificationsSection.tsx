@@ -4,43 +4,17 @@ import { BadgeCheck, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '../ui/button';
 import { motion } from 'framer-motion';
-
-const certifications = [
-   {
-    title: 'Front End Web Development Ultimate Guide',
-    issuer: 'Udemy',
-    date: 'August 2025',
-    url: 'https://www.udemy.com/certificate/UC-d06e131f-872d-4046-9428-2e816ad66451/',
-  },
-  {
-    title: 'Web Development Internship',
-    issuer: 'Prodigy InfoTech',
-    date: 'March 2025',
-    url: 'https://drive.google.com/file/d/1Od3fzOmCW-nIgdp-6IszARvlrARHbTl5/view?usp=sharing',
-  },
-  {
-    title: 'JAVA Language Course',
-    issuer: 'HopeConflict E-learning and IT Solutions Pvt. Ltd.',
-    date: 'January 2025',
-    url: 'https://drive.google.com/file/d/1NDo_lHz-IJC6DHhqsATOZl7tmc8uLVe2/view?usp=sharing',
-  },
-  {
-    title: 'HTML, JavaScript, & Bootstrap - Certification Course',
-    issuer: 'Udemy & YouAccel Training',
-    date: 'November 2020',
-    url: 'https://www.udemy.com/certificate/UC-962a9b85-4207-439b-bc1c-0b4d121baacf/',
-  },
-];
+import { certifications } from '@/data/portfolio';
 
 export default function CertificationsSection() {
   return (
-    <section id="certifications" className="py-24 bg-background relative overflow-hidden">
-      <div className="absolute top-1/2 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 -translate-x-1/2" />
+    <section id="certifications" className="py-24 bg-background relative overflow-hidden" aria-label="Certifications">
+      <div className="absolute top-1/2 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 -translate-x-1/2" aria-hidden="true" />
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <SectionTitle subtitle="My professional certifications and achievements.">Certifications</SectionTitle>
+        <SectionTitle subtitle="Professional certifications and training.">Certifications</SectionTitle>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
           {certifications.map((cert, index) => (
             <motion.div
               key={index}
@@ -77,8 +51,7 @@ export default function CertificationsSection() {
                   )}
                 </div>
                 
-                {/* Decorative background number */}
-                <span className="absolute bottom-[-20%] right-[-5%] text-9xl font-black text-white/[0.02] pointer-events-none group-hover:text-primary/[0.05] transition-colors italic">
+                <span className="absolute bottom-[-20%] right-[-5%] text-9xl font-black text-white/[0.02] pointer-events-none group-hover:text-primary/[0.05] transition-colors italic" aria-hidden="true">
                   0{index + 1}
                 </span>
               </div>

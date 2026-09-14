@@ -5,9 +5,12 @@ import Script from 'next/script';
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://vjshrinath.vercel.app"),
-  title: "Vijay Shrinath | Freelance Web Developer & Digital Marketing Expert in Maharashtra",
-  description: "Hire Vijay Shrinath, the leading Freelance Web Developer and Digital Marketing Expert in Maharashtra. Specializing in high-performance, SEO-optimized, and conversion-focused websites to generate leads and grow local businesses.",
-  keywords: ["Freelance Web Developer in Maharashtra", "Digital Marketing Expert in Maharashtra", "Ecommerce Website Developer near me", "SEO optimized websites", "Web Development Services Pune", "Local SEO Expert Maharashtra", "Custom Web Applications", "Next.js Expert India", "Professional Web Application Developer"],
+  title: {
+    default: "Freelance Web Developer in India | Vijay Shrinath",
+    template: "%s | Vijay Shrinath",
+  },
+  description: "Hire a freelance web developer in India. I build fast, scalable websites, web applications, and mobile apps for businesses, startups, and founders.",
+  keywords: ["freelance web developer India", "hire web developer", "custom web development", "React developer", "Next.js developer", "Flutter developer", "full stack developer India", "web application development"],
   authors: [{ name: "Vijay Gopal Shrinath" }],
   creator: "Vijay Gopal Shrinath",
   publisher: "Vijay Gopal Shrinath",
@@ -20,27 +23,26 @@ export const metadata: Metadata = {
     google: "kb1KnyXlQzjYtnbE9VluOFI-4OYNg15RadI7wSBLcZQ",
   },
   openGraph: {
-    title: "Vijay Shrinath | Web Developer & Digital Marketing Expert in Maharashtra",
-    description: "Generate more leads with fast, SEO-optimized, and conversion-focused websites. Partner with Maharashtra's top freelance full-stack developer.",
+    title: "Freelance Web Developer in India | Vijay Shrinath",
+    description: "I build fast, scalable websites and web applications for businesses and startups. Custom web development, React, Next.js, Flutter, and full-stack solutions.",
     url: "https://vjshrinath.vercel.app",
-    siteName: "Vijay Shrinath Web Development",
+    siteName: "Vijay Shrinath — Web Developer",
     images: [
       {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Vijay Shrinath - Freelance Web Developer & Digital Marketing Expert",
+        url: "/profile-photo.jpeg",
+        width: 400,
+        height: 400,
+        alt: "Vijay Gopal Shrinath — Freelance Web Developer in India",
       },
     ],
-    locale: "en_US",
+    locale: "en_IN",
     type: "website",
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Vijay Shrinath | Web Developer & Digital Marketing Expert",
-    description: "Growing local businesses in Maharashtra with high-performance, SEO-friendly custom websites.",
-    images: ["/og-image.jpg"],
-    creator: "@vjshrinath",
+    card: "summary",
+    title: "Freelance Web Developer in India | Vijay Shrinath",
+    description: "I build fast, scalable websites and web applications for businesses, startups, and founders.",
+    images: ["/profile-photo.jpeg"],
   },
   robots: {
     index: true,
@@ -76,76 +78,44 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
         
-        {/* JSON-LD Structured Data for LocalBusiness & Person */}
-        <Script id="json-ld" type="application/ld+json">
-          {`
-            [
-              {
-                "@context": "https://schema.org",
-                "@type": "Person",
-                "name": "Vijay Gopal Shrinath",
-                "url": "https://vjshrinath.vercel.app",
-                "image": "https://vjshrinath.vercel.app/profile-photo.jpeg",
-                "sameAs": [
-                  "https://github.com/vj-shrinath",
-                  "https://linkedin.com/in/vjshrinath",
-                  "https://instagram.com/vjshrinath"
-                ],
-                "jobTitle": "Freelance Web Developer & Digital Marketing Expert",
-                "worksFor": {
-                  "@type": "Organization",
-                  "name": "Vijay Shrinath Web Services"
-                },
-                "description": "Leading freelance full-stack web developer and digital marketing specialist based in Maharashtra. I build custom, SEO-friendly, and high-conversion websites for local businesses and startups.",
-                "knowsAbout": ["Web Development", "Next.js", "React", "Local SEO", "Digital Marketing", "Ecommerce Development", "Lead Generation"],
-                "mainEntityOfPage": {
-                  "@type": "WebPage",
-                  "@id": "https://vjshrinath.vercel.app"
-                }
-              },
-              {
-                "@context": "https://schema.org",
-                "@type": "LocalBusiness",
-                "name": "Vijay Shrinath Digital Solutions",
-                "image": "https://vjshrinath.vercel.app/profile-photo.jpeg",
-                "@id": "https://vjshrinath.vercel.app",
-                "url": "https://vjshrinath.vercel.app",
-                "email": "vjshrinath@outlook.com",
-                "telephone": "+91-8668439274",
-                "priceRange": "$$",
-                "areaServed": [
-                  {
-                    "@type": "State",
-                    "name": "Maharashtra"
-                  },
-                  {
-                    "@type": "City",
-                    "name": "Pune"
-                  },
-                  {
-                    "@type": "City",
-                    "name": "Mumbai"
-                  },
-                  {
-                    "@type": "City",
-                    "name": "Pimpri Chinchwad"
-                  }
-                ],
-                "description": "Premium Web Development, Ecommerce, and Digital Marketing Services optimized for businesses in Maharashtra, India."
-              },
-              {
-                "@context": "https://schema.org",
-                "@type": "WebSite",
-                "name": "Vijay Shrinath - Web Developer",
-                "url": "https://vjshrinath.vercel.app",
-                "potentialAction": {
-                  "@type": "SearchAction",
-                  "target": "https://vjshrinath.vercel.app/#projects?q={search_term_string}",
-                  "query-input": "required name=search_term_string"
-                }
-              }
-            ]
-          `}
+        {/* JSON-LD Structured Data — Person + WebSite */}
+        <Script id="json-ld-person" type="application/ld+json" strategy="afterInteractive">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            "name": "Vijay Gopal Shrinath",
+            "alternateName": "Vijay Shrinath",
+            "url": "https://vjshrinath.vercel.app",
+            "image": "https://vjshrinath.vercel.app/profile-photo.jpeg",
+            "sameAs": [
+              "https://github.com/vj-shrinath",
+              "https://linkedin.com/in/vjshrinath",
+              "https://instagram.com/vjshrinath"
+            ],
+            "jobTitle": "Freelance Web Developer",
+            "description": "Freelance web developer based in Pune, India. I build fast, scalable websites, web applications, and mobile apps for businesses, startups, and founders using React, Next.js, Flutter, and modern web technologies.",
+            "knowsAbout": ["Web Development", "React", "Next.js", "Flutter", "Node.js", "Full-Stack Development", "Mobile App Development", "Technical SEO"],
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Pune",
+              "addressRegion": "Maharashtra",
+              "addressCountry": "IN"
+            },
+            "email": "vjshrinath@outlook.com",
+            "telephone": "+91-8668439274",
+            "mainEntityOfPage": {
+              "@type": "WebPage",
+              "@id": "https://vjshrinath.vercel.app"
+            }
+          })}
+        </Script>
+        <Script id="json-ld-website" type="application/ld+json" strategy="afterInteractive">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "Vijay Shrinath — Freelance Web Developer",
+            "url": "https://vjshrinath.vercel.app"
+          })}
         </Script>
       </head>
       <body className="font-sans antialiased bg-background text-foreground" suppressHydrationWarning>
