@@ -4,18 +4,18 @@ import { useState, useEffect } from 'react';
 import { Menu, X, Code, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useAnimation } from 'framer-motion';
 import WhatsAppCTA from '@/components/shared/WhatsAppCTA';
 import { services, WHATSAPP_MESSAGES } from '@/data/portfolio';
 
 const navItems = [
   { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/#projects' },
   {
     label: 'Services',
     href: '/#services',
     children: services.map(s => ({ label: s.shortTitle, href: `/${s.slug}` })),
   },
-  { label: 'Projects', href: '/#projects' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];
@@ -24,6 +24,17 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const logoControls = useAnimation();
+
+  useEffect(() => {
+    const playLogoIntro = async () => {
+      await new Promise(r => setTimeout(r, 1000));
+      await logoControls.start("hover");
+      await new Promise(r => setTimeout(r, 1500));
+      await logoControls.start("initial");
+    };
+    playLogoIntro();
+  }, [logoControls]);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -39,7 +50,7 @@ export default function Header() {
   return (
     <header
       className={cn(
-        "fixed top-4 left-0 right-0 z-50 transition-all duration-500 px-4",
+        "fixed top-4 left-0 right-0 z-[90] transition-all duration-500 px-4",
         isScrolled ? "translate-y-0" : "translate-y-2"
       )}
       role="banner"
@@ -51,18 +62,46 @@ export default function Header() {
         )}
       >
         <div className="flex items-center justify-between px-6">
-          <Link
-            href="/"
-            className="flex items-center space-x-2 text-xl font-headline font-black text-white group"
-            onClick={closeMenu}
-            aria-label="Vijay Shrinath — Home"
-          >
-            <div className="p-2 rounded-xl bg-primary/20 group-hover:bg-primary/40 transition-colors">
-              <Code className="h-5 w-5 text-primary" />
-            </div>
-            <span className="hidden sm:block tracking-tight">
-              Vijay<span className="text-primary">.</span>S
-            </span>
+          <Link href="/" onClick={closeMenu} aria-label="Vijay Shrinath — Home">
+            <motion.div
+              initial="initial"
+              animate={logoControls}
+              whileHover="hover"
+              className="flex items-center space-x-2 text-xl font-headline font-black text-white group"
+            >
+              <div className="p-2 rounded-xl bg-primary/20 group-hover:bg-primary/40 transition-colors flex items-center justify-center">
+                <motion.svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-primary"
+                >
+                  <motion.path
+                    variants={{
+                      initial: { d: "M 8 6 L 2 12 L 8 18" },
+                      hover: { d: "M 2 7 L 6 17 L 10 7" }
+                    }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  />
+                  <motion.path
+                    variants={{
+                      initial: { d: "M 16 6 L 22 12 L 16 18" },
+                      hover: { d: "M 21 6 L 21 17 L 15 17" }
+                    }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  />
+                </motion.svg>
+              </div>
+              <span className="hidden sm:block tracking-tight transition-transform duration-300 group-hover:translate-x-1">
+                Vijay<span className="text-primary">.</span>S
+              </span>
+            </motion.div>
           </Link>
 
           <nav className="hidden lg:flex items-center space-x-1" aria-label="Main navigation">

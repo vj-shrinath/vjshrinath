@@ -18,6 +18,9 @@ export function generateStaticParams() {
   }));
 }
 
+// Prevent Next.js from trying to dynamically generate unknown slugs (like /sw.js)
+export const dynamicParams = false;
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };

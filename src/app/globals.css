@@ -105,7 +105,7 @@
   
   .background-animate {
     background-size: 200% 200%;
-    animation: gradient-x 6s ease-in-out infinite;
+    animation: gradient-x 15s ease-in-out infinite;
   }
 
   /* Premium Buttons */

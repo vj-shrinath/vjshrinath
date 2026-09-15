@@ -471,8 +471,8 @@ export const recommendations = [
 
 export const navItems = [
     { label: 'Home', href: '/' },
-    { label: 'Services', href: '/#services', children: services.map(s => ({ label: s.shortTitle, href: `/${s.slug}` })) },
     { label: 'Projects', href: '/#projects' },
+    { label: 'Services', href: '/#services', children: services.map(s => ({ label: s.shortTitle, href: `/${s.slug}` })) },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
 ];

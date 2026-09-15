@@ -1,13 +1,16 @@
 "use client";
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowDown, Github, Linkedin, Mail, ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import WhatsAppCTA from '@/components/shared/WhatsAppCTA';
-import { CONTACT, WHATSAPP_MESSAGES } from '@/data/portfolio';
+import ProjectStoryViewer from '@/components/shared/ProjectStoryViewer';
+import { CONTACT, WHATSAPP_MESSAGES, featuredProjects } from '@/data/portfolio';
 
 export default function HeroSection() {
+  const [isStoryOpen, setIsStoryOpen] = useState(false);
   return (
     <section id="hero" className="min-h-[100svh] flex items-center justify-center relative overflow-hidden pt-40 pb-20" aria-label="Introduction">
       {/* 3D-like Glowing Orbs Background */}
@@ -47,20 +50,28 @@ export default function HeroSection() {
             className="relative mb-12 group"
           >
             <div className="absolute inset-0 bg-gradient-to-tr from-primary to-accent rounded-full blur-2xl opacity-30 group-hover:opacity-60 transition-opacity duration-700" />
-            <div className="relative p-1.5 rounded-full bg-gradient-to-tr from-white/20 to-white/5 shadow-2xl backdrop-blur-sm">
-              <Image
-                src="/profile-photo.jpeg"
-                alt="Vijay Gopal Shrinath — Freelance Web Developer in India"
-                width={180}
-                height={180}
-                className="rounded-full border-[6px] border-background/80 object-cover w-32 h-32 md:w-40 md:h-40"
-                priority
-              />
-            </div>
+            
+            {/* Instagram-style Story Button */}
+            <button 
+              onClick={() => setIsStoryOpen(true)}
+              className="relative p-[4px] rounded-full bg-gradient-to-tr from-pink-500 via-purple-500 to-orange-500 hover:scale-105 transition-transform duration-300 shadow-xl focus:outline-none focus:ring-4 focus:ring-primary/40 group-hover:from-pink-400 group-hover:to-orange-400"
+              aria-label="View Projects Story"
+            >
+              <div className="p-1.5 rounded-full bg-background relative z-10 w-full h-full flex items-center justify-center">
+                <Image
+                  src="/profile-photo.jpeg"
+                  alt="Vijay Gopal Shrinath — Freelance Web Developer in India"
+                  width={180}
+                  height={180}
+                  className="rounded-full object-cover w-32 h-32 md:w-40 md:h-40"
+                  priority
+                />
+              </div>
+            </button>
             <motion.div 
               animate={{ rotate: 360 }}
               transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-              className="absolute -inset-4 border border-dashed border-primary/40 rounded-full pointer-events-none" 
+              className="absolute -inset-6 border border-dashed border-primary/40 rounded-full pointer-events-none" 
               aria-hidden="true"
             />
           </motion.div>
@@ -133,6 +144,13 @@ export default function HeroSection() {
       >
         <ArrowDown className="h-8 w-8 text-muted-foreground" strokeWidth={1.5} />
       </motion.div>
+
+      {/* Full Screen Story Viewer overlay */}
+      <ProjectStoryViewer
+        projects={featuredProjects}
+        isOpen={isStoryOpen}
+        onClose={() => setIsStoryOpen(false)}
+      />
     </section>
   );
 }
