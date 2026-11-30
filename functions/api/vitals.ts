@@ -1,13 +1,45 @@
-import { NextRequest, NextResponse } from 'next/server';
-import dns from 'node:dns/promises';
-import net from 'node:net';
-import type { AuditCheck, CoreVitalMetric, MetricStatus, VitalsAuditReport } from '@/lib/vitals-types';
+type MetricStatus = 'good' | 'needs-improvement' | 'poor' | 'measuring';
 
-export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
+interface CoreVitalMetric {
+  id: 'lcp' | 'cls' | 'fcp' | 'ttfb' | 'inp';
+  label: string;
+  shortLabel: string;
+  valueDisplay: string;
+  numericValue: number | null;
+  targetDisplay: string;
+  status: MetricStatus;
+  progressPercent: number;
+  description: string;
+}
+
+interface AuditCheck {
+  id: string;
+  category: 'speed' | 'seo';
+  label: string;
+  status: 'pass' | 'warn' | 'fail';
+  detail: string;
+  impact: 'Core Web Vitals' | 'Search Ranking' | 'Crawl & Social' | 'Security';
+}
+
+interface PagesContext {
+  request: Request;
+  env: {
+    PAGESPEED_API_KEY?: string;
+  };
+}
 
 const MAX_HTML_BYTES = 2 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 8000;
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
 
 function isPrivateIpv4(ip: string): boolean {
   const parts = ip.split('.').map((p) => Number(p));
@@ -20,31 +52,15 @@ function isPrivateIpv4(ip: string): boolean {
   if (a === 172 && b >= 16 && b <= 31) return true;
   if (a === 192 && b === 168) return true;
   if (a === 100 && b >= 64 && b <= 127) return true;
-  if (a >= 224) return true; // Multicast & reserved
+  if (a >= 224) return true;
   return false;
 }
 
-function isPrivateIp(ip: string): boolean {
-  const clean = ip.replace(/^\[|\]$/g, '').toLowerCase();
-  if (net.isIPv4(clean)) {
-    return isPrivateIpv4(clean);
-  }
-  if (net.isIPv6(clean)) {
-    if (clean === '::1' || clean === '::') return true;
-    if (clean.startsWith('::ffff:')) {
-      const mapped = clean.slice('::ffff:'.length);
-      if (net.isIPv4(mapped)) return isPrivateIpv4(mapped);
-    }
-    if (clean.startsWith('fc') || clean.startsWith('fd')) return true; // ULA fc00::/7
-    if (clean.startsWith('fe8') || clean.startsWith('fe9') || clean.startsWith('fea') || clean.startsWith('feb')) {
-      return true; // Link-local fe80::/10
-    }
-    return false;
-  }
-  return true;
+function isIpv4Literal(host: string): boolean {
+  return /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
 }
 
-async function validatePublicUrl(rawInput: string): Promise<URL> {
+function validatePublicUrl(rawInput: string): URL {
   const trimmed = rawInput.trim();
   if (!trimmed) {
     throw new Error('Please enter a website URL.');
@@ -62,7 +78,7 @@ async function validatePublicUrl(rawInput: string): Promise<URL> {
     throw new Error('Only HTTP and HTTPS URLs are supported.');
   }
 
-  const hostname = parsed.hostname.toLowerCase();
+  const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
   if (
     !hostname ||
     hostname === 'localhost' ||
@@ -74,23 +90,24 @@ async function validatePublicUrl(rawInput: string): Promise<URL> {
     throw new Error('Local or internal hostnames cannot be analyzed.');
   }
 
-  if (net.isIP(hostname.replace(/^\[|\]$/g, ''))) {
-    if (isPrivateIp(hostname)) {
-      throw new Error('Private or reserved IP addresses cannot be analyzed.');
-    }
-    return parsed;
+  if (isIpv4Literal(hostname) && isPrivateIpv4(hostname)) {
+    throw new Error('Private or reserved IP addresses cannot be analyzed.');
   }
 
-  try {
-    const records = await dns.lookup(hostname, { all: true });
-    if (!records.length || records.some((r) => isPrivateIp(r.address))) {
-      throw new Error('Target resolves to a non-public network address.');
-    }
-  } catch (err) {
-    if (err instanceof Error && err.message.includes('non-public')) {
-      throw err;
-    }
-    throw new Error('Could not resolve domain name. Please check the URL and try again.');
+  if (
+    hostname === '::1' ||
+    hostname === '::' ||
+    hostname.startsWith('fc') ||
+    hostname.startsWith('fd') ||
+    hostname.startsWith('fe8') ||
+    hostname.startsWith('fe9') ||
+    hostname.startsWith('fea') ||
+    hostname.startsWith('feb') ||
+    hostname.startsWith('::ffff:127.') ||
+    hostname.startsWith('::ffff:10.') ||
+    hostname.startsWith('::ffff:192.168.')
+  ) {
+    throw new Error('Private or reserved IP addresses cannot be analyzed.');
   }
 
   return parsed;
@@ -105,7 +122,7 @@ async function fetchWithSafeRedirects(initialUrl: URL): Promise<{
   const maxRedirects = 3;
 
   for (let hop = 0; hop <= maxRedirects; hop++) {
-    const start = performance.now();
+    const start = Date.now();
     const response = await fetch(currentUrl.toString(), {
       method: 'GET',
       redirect: 'manual',
@@ -116,7 +133,6 @@ async function fetchWithSafeRedirects(initialUrl: URL): Promise<{
         'Accept-Encoding': 'gzip, deflate, br',
       },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      cache: 'no-store',
     });
 
     if (response.status >= 300 && response.status < 400) {
@@ -125,19 +141,18 @@ async function fetchWithSafeRedirects(initialUrl: URL): Promise<{
         return {
           response,
           finalUrl: currentUrl.toString(),
-          ttfbMs: Math.round(performance.now() - start),
+          ttfbMs: Math.max(1, Date.now() - start),
         };
       }
       const nextUrl = new URL(location, currentUrl);
-      currentUrl = await validatePublicUrl(nextUrl.toString());
+      currentUrl = validatePublicUrl(nextUrl.toString());
       continue;
     }
 
-    const ttfbMs = Math.max(1, Math.round(performance.now() - start));
     return {
       response,
       finalUrl: currentUrl.toString(),
-      ttfbMs,
+      ttfbMs: Math.max(1, Date.now() - start),
     };
   }
 
@@ -166,7 +181,11 @@ function getAttr(tag: string, attrName: string): string | null {
   return decodeHtmlEntities(val);
 }
 
-function extractMetaContent(html: string, key: string, attr: 'name' | 'property' = 'name'): string | null {
+function extractMetaContent(
+  html: string,
+  key: string,
+  attr: 'name' | 'property' = 'name'
+): string | null {
   const metaTags = html.match(/<meta\b[^>]*>/gi) ?? [];
   for (const tag of metaTags) {
     const attrVal = getAttr(tag, attr);
@@ -199,9 +218,11 @@ function parseJsonLdTypes(html: string): string[] {
       const items = Array.isArray(parsed) ? parsed : [parsed];
       for (const item of items) {
         if (item && typeof item === 'object' && '@type' in item) {
-          const t = item['@type'];
+          const t = (item as Record<string, unknown>)['@type'];
           if (typeof t === 'string') schemas.push(t);
-          else if (Array.isArray(t)) schemas.push(...t.filter((x) => typeof x === 'string'));
+          else if (Array.isArray(t)) {
+            schemas.push(...t.filter((x): x is string => typeof x === 'string'));
+          }
         }
       }
     } catch {
@@ -217,8 +238,7 @@ function countBlockingHeadScripts(html: string): number {
   const scriptTags = headMatch[1].match(/<script\b[^>]*>/gi) ?? [];
   let blocking = 0;
   for (const tag of scriptTags) {
-    const hasSrc = /\bsrc\s*=/i.test(tag);
-    if (!hasSrc) continue;
+    if (!/\bsrc\s*=/i.test(tag)) continue;
     const isAsyncOrDefer = /\b(async|defer)\b/i.test(tag);
     const type = getAttr(tag, 'type')?.toLowerCase();
     const isNonBlockingType = type === 'module' || type === 'application/ld+json';
@@ -248,12 +268,9 @@ function clampProgress(value: number, goodMax: number, poorMax: number): number 
 
 async function fetchOptionalPageSpeed(
   url: string,
-  strategy: 'mobile' | 'desktop'
-): Promise<{
-  scores?: VitalsAuditReport['lighthouseScores'];
-  metrics?: CoreVitalMetric[];
-} | null> {
-  const apiKey = process.env.PAGESPEED_API_KEY;
+  strategy: 'mobile' | 'desktop',
+  apiKey?: string
+) {
   if (!apiKey) return null;
 
   try {
@@ -268,17 +285,20 @@ async function fetchOptionalPageSpeed(
 
     const res = await fetch(endpoint.toString(), {
       signal: AbortSignal.timeout(18000),
-      cache: 'no-store',
     });
     if (!res.ok) return null;
 
-    const data = await res.json();
+    const data = (await res.json()) as {
+      lighthouseResult?: {
+        categories?: Record<string, { score?: number | null }>;
+        audits?: Record<string, { numericValue?: number | null }>;
+      };
+    };
     const lhr = data?.lighthouseResult;
     if (!lhr) return null;
 
     const cats = lhr.categories ?? {};
     const audits = lhr.audits ?? {};
-
     const toScore = (c: { score?: number | null } | undefined) =>
       typeof c?.score === 'number' ? Math.round(c.score * 100) : null;
 
@@ -308,22 +328,22 @@ async function fetchOptionalPageSpeed(
         description: 'Measures main-content render speed.',
       },
       {
-        id: 'inp',
-        label: 'Total Blocking Time (INP Proxy)',
-        shortLabel: 'TBT / INP',
-        valueDisplay: tbtMs !== null ? `${Math.round(tbtMs)} ms` : '—',
-        numericValue: tbtMs,
-        targetDisplay: '< 200 ms',
+        id: 'fcp',
+        label: 'First Contentful Paint',
+        shortLabel: 'FCP',
+        valueDisplay: fcpMs !== null ? `${(fcpMs / 1000).toFixed(2)} s` : '—',
+        numericValue: fcpMs,
+        targetDisplay: '< 1.8 s',
         status:
-          tbtMs === null
+          fcpMs === null
             ? 'measuring'
-            : tbtMs <= 200
+            : fcpMs <= 1800
               ? 'good'
-              : tbtMs <= 600
+              : fcpMs <= 3000
                 ? 'needs-improvement'
                 : 'poor',
-        progressPercent: tbtMs !== null ? clampProgress(tbtMs, 200, 600) : 0,
-        description: 'Main-thread responsiveness during load.',
+        progressPercent: fcpMs !== null ? clampProgress(fcpMs, 1800, 3000) : 0,
+        description: 'First visible text or image render.',
       },
       {
         id: 'cls',
@@ -344,31 +364,27 @@ async function fetchOptionalPageSpeed(
         description: 'Visual stability without layout jumps.',
       },
       {
-        id: 'ttfb',
-        label: 'Time to First Byte',
-        shortLabel: 'TTFB',
-        valueDisplay: ttfbMs !== null ? `${Math.round(ttfbMs)} ms` : '—',
-        numericValue: ttfbMs,
-        targetDisplay: '< 800 ms',
-        status: ttfbMs !== null ? scoreTtfbStatus(ttfbMs) : 'measuring',
-        progressPercent: ttfbMs !== null ? clampProgress(ttfbMs, 200, 800) : 0,
-        description: 'Server & edge network responsiveness.',
+        id: 'inp',
+        label: 'Total Blocking Time (INP Proxy)',
+        shortLabel: 'TBT / INP',
+        valueDisplay: tbtMs !== null ? `${Math.round(tbtMs)} ms` : '—',
+        numericValue: tbtMs,
+        targetDisplay: '< 200 ms',
+        status:
+          tbtMs === null
+            ? 'measuring'
+            : tbtMs <= 200
+              ? 'good'
+              : tbtMs <= 600
+                ? 'needs-improvement'
+                : 'poor',
+        progressPercent: tbtMs !== null ? clampProgress(tbtMs, 200, 600) : 0,
+        description:
+          ttfbMs !== null
+            ? `Server TTFB ${Math.round(ttfbMs)} ms · main-thread responsiveness.`
+            : 'Main-thread responsiveness during load.',
       },
     ];
-
-    if (fcpMs !== null) {
-      metrics.splice(3, 0, {
-        id: 'fcp',
-        label: 'First Contentful Paint',
-        shortLabel: 'FCP',
-        valueDisplay: `${(fcpMs / 1000).toFixed(2)} s`,
-        numericValue: fcpMs,
-        targetDisplay: '< 1.8 s',
-        status: fcpMs <= 1800 ? 'good' : fcpMs <= 3000 ? 'needs-improvement' : 'poor',
-        progressPercent: clampProgress(fcpMs, 1800, 3000),
-        description: 'First visible text or image render.',
-      });
-    }
 
     return {
       scores: {
@@ -377,25 +393,25 @@ async function fetchOptionalPageSpeed(
         accessibility: toScore(cats.accessibility),
         bestPractices: toScore(cats['best-practices']),
       },
-      metrics: metrics.slice(0, 4),
+      metrics,
     };
   } catch {
     return null;
   }
 }
 
-export async function GET(req: NextRequest) {
-  const urlParam = req.nextUrl.searchParams.get('url') ?? '';
-  const strategy =
-    req.nextUrl.searchParams.get('strategy') === 'desktop' ? 'desktop' : 'mobile';
+export async function onRequestGet(context: PagesContext): Promise<Response> {
+  const reqUrl = new URL(context.request.url);
+  const urlParam = reqUrl.searchParams.get('url') ?? '';
+  const strategy = reqUrl.searchParams.get('strategy') === 'desktop' ? 'desktop' : 'mobile';
 
   try {
-    const validatedUrl = await validatePublicUrl(urlParam);
+    const validatedUrl = validatePublicUrl(urlParam);
     const { response, finalUrl, ttfbMs } = await fetchWithSafeRedirects(validatedUrl);
 
-    const downloadStart = performance.now();
+    const downloadStart = Date.now();
     const rawBuffer = await response.arrayBuffer();
-    const downloadMs = Math.max(1, Math.round(performance.now() - downloadStart));
+    const downloadMs = Math.max(1, Date.now() - downloadStart);
 
     const htmlBytes = rawBuffer.byteLength;
     const html = new TextDecoder('utf-8', { fatal: false }).decode(
@@ -406,7 +422,6 @@ export async function GET(req: NextRequest) {
     const contentEncoding = response.headers.get('content-encoding') || 'none';
     const cacheControl = response.headers.get('cache-control');
 
-    // Parse HTML SEO & CWV readiness tags
     const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
     const title = titleMatch ? decodeHtmlEntities(titleMatch[1]) : null;
     const metaDescription = extractMetaContent(html, 'description', 'name');
@@ -539,7 +554,7 @@ export async function GET(req: NextRequest) {
         category: 'seo',
         label: 'Canonical URL',
         status: canonical ? 'pass' : 'warn',
-        detail: canonical ? canonical : 'Missing <link rel="canonical">',
+        detail: canonical || 'Missing <link rel="canonical">',
         impact: 'Crawl & Social',
       },
       {
@@ -547,7 +562,7 @@ export async function GET(req: NextRequest) {
         category: 'seo',
         label: 'Mobile Viewport Meta',
         status: viewport && /width\s*=\s*device-width/i.test(viewport) ? 'pass' : 'fail',
-        detail: viewport ? viewport : 'Missing mobile viewport meta tag',
+        detail: viewport || 'Missing mobile viewport meta tag',
         impact: 'Search Ranking',
       },
       {
@@ -603,7 +618,11 @@ export async function GET(req: NextRequest) {
       return Math.round((points / checks.length) * 100);
     };
 
-    const psi = await fetchOptionalPageSpeed(finalUrl, strategy);
+    const psi = await fetchOptionalPageSpeed(
+      finalUrl,
+      strategy,
+      context.env?.PAGESPEED_API_KEY
+    );
 
     const defaultVitals: CoreVitalMetric[] = [
       {
@@ -667,7 +686,7 @@ export async function GET(req: NextRequest) {
       },
     ];
 
-    const report: VitalsAuditReport = {
+    return jsonResponse({
       source: psi ? 'pagespeed-live' : 'server-audit',
       url: validatedUrl.toString(),
       finalUrl,
@@ -695,12 +714,10 @@ export async function GET(req: NextRequest) {
         imagesMissingAlt,
         blockingHeadScripts,
       },
-    };
-
-    return NextResponse.json(report);
+    });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : 'Unable to complete site audit right now.';
-    return NextResponse.json({ error: message }, { status: 400 });
+    return jsonResponse({ error: message }, 400);
   }
 }

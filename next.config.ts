@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: false,
   },
-  output: 'standalone',
+  output: 'export', // required for Cloudflare Pages static export (out/)
   images: {
     unoptimized: true, // disable Next.js image optimization (fixes /_next/image issue)
     remotePatterns: [

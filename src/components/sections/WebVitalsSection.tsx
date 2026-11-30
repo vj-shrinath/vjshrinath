@@ -449,6 +449,173 @@ export default function WebVitalsSection() {
         const res = await fetch(
           `/api/vitals?url=${encodeURIComponent(targetUrl)}&strategy=${targetStrategy}`
         );
+        const contentType = res.headers.get('content-type') || '';
+
+        if (res.status === 404 || !contentType.includes('application/json')) {
+          const normalized = /^https?:\/\//i.test(targetUrl.trim())
+            ? targetUrl.trim()
+            : `https://${targetUrl.trim()}`;
+          const psiUrl = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
+          psiUrl.searchParams.set('url', normalized);
+          psiUrl.searchParams.set('strategy', targetStrategy);
+          psiUrl.searchParams.append('category', 'PERFORMANCE');
+          psiUrl.searchParams.append('category', 'SEO');
+
+          const psiRes = await fetch(psiUrl.toString());
+          if (!psiRes.ok) {
+            throw new Error(
+              'External URL auditing runs via Cloudflare Pages Functions on the deployed site. Switch to "This Portfolio" for live browser telemetry.'
+            );
+          }
+
+          const psiData = await psiRes.json();
+          const lhr = psiData?.lighthouseResult;
+          if (!lhr) {
+            throw new Error('Could not parse PageSpeed results for that URL.');
+          }
+
+          const audits = lhr.audits ?? {};
+          const cats = lhr.categories ?? {};
+          const lcpMs = audits['largest-contentful-paint']?.numericValue ?? null;
+          const fcpMs = audits['first-contentful-paint']?.numericValue ?? null;
+          const clsVal = audits['cumulative-layout-shift']?.numericValue ?? null;
+          const tbtMs = audits['total-blocking-time']?.numericValue ?? null;
+          const perfScore =
+            typeof cats.performance?.score === 'number' ? Math.round(cats.performance.score * 100) : 0;
+          const seoScore =
+            typeof cats.seo?.score === 'number' ? Math.round(cats.seo.score * 100) : 0;
+
+          const fallbackReport: VitalsAuditReport = {
+            source: 'pagespeed-live',
+            url: normalized,
+            finalUrl: lhr.finalDisplayedUrl || normalized,
+            strategy: targetStrategy,
+            analyzedAt: new Date().toISOString(),
+            httpStatus: 200,
+            isHttps: (lhr.finalDisplayedUrl || normalized).startsWith('https://'),
+            ttfbMs: Math.round(audits['server-response-time']?.numericValue ?? 0),
+            downloadMs: 0,
+            htmlBytes: 0,
+            compression: 'unknown',
+            cacheControl: null,
+            coreVitals: [
+              {
+                id: 'lcp',
+                label: 'Largest Contentful Paint',
+                shortLabel: 'LCP',
+                valueDisplay: lcpMs !== null ? `${(lcpMs / 1000).toFixed(2)} s` : '—',
+                numericValue: lcpMs,
+                targetDisplay: '< 2.50 s',
+                status:
+                  lcpMs === null
+                    ? 'measuring'
+                    : lcpMs <= 2500
+                      ? 'good'
+                      : lcpMs <= 4000
+                        ? 'needs-improvement'
+                        : 'poor',
+                progressPercent: lcpMs !== null && lcpMs <= 2500 ? 88 : 55,
+                description: 'Measures main-content render speed.',
+              },
+              {
+                id: 'fcp',
+                label: 'First Contentful Paint',
+                shortLabel: 'FCP',
+                valueDisplay: fcpMs !== null ? `${(fcpMs / 1000).toFixed(2)} s` : '—',
+                numericValue: fcpMs,
+                targetDisplay: '< 1.80 s',
+                status:
+                  fcpMs === null
+                    ? 'measuring'
+                    : fcpMs <= 1800
+                      ? 'good'
+                      : fcpMs <= 3000
+                        ? 'needs-improvement'
+                        : 'poor',
+                progressPercent: fcpMs !== null && fcpMs <= 1800 ? 90 : 55,
+                description: 'First visible text or image render.',
+              },
+              {
+                id: 'cls',
+                label: 'Cumulative Layout Shift',
+                shortLabel: 'CLS',
+                valueDisplay: clsVal !== null ? clsVal.toFixed(3) : '—',
+                numericValue: clsVal,
+                targetDisplay: '< 0.100',
+                status:
+                  clsVal === null
+                    ? 'measuring'
+                    : clsVal <= 0.1
+                      ? 'good'
+                      : clsVal <= 0.25
+                        ? 'needs-improvement'
+                        : 'poor',
+                progressPercent: clsVal !== null && clsVal <= 0.1 ? 94 : 50,
+                description: 'Visual stability without layout jumps.',
+              },
+              {
+                id: 'inp',
+                label: 'Total Blocking Time',
+                shortLabel: 'TBT / INP',
+                valueDisplay: tbtMs !== null ? `${Math.round(tbtMs)} ms` : '—',
+                numericValue: tbtMs,
+                targetDisplay: '< 200 ms',
+                status:
+                  tbtMs === null
+                    ? 'measuring'
+                    : tbtMs <= 200
+                      ? 'good'
+                      : tbtMs <= 600
+                        ? 'needs-improvement'
+                        : 'poor',
+                progressPercent: tbtMs !== null && tbtMs <= 200 ? 90 : 52,
+                description: 'Main-thread responsiveness during load.',
+              },
+            ],
+            speedChecks: [
+              {
+                id: 'psi-lcp',
+                category: 'speed',
+                label: 'Largest Contentful Paint (LCP)',
+                status: lcpMs !== null && lcpMs <= 2500 ? 'pass' : 'warn',
+                detail: lcpMs !== null ? `${(lcpMs / 1000).toFixed(2)} s (${targetStrategy})` : 'Unavailable',
+                impact: 'Core Web Vitals',
+              },
+              {
+                id: 'psi-cls',
+                category: 'speed',
+                label: 'Cumulative Layout Shift (CLS)',
+                status: clsVal !== null && clsVal <= 0.1 ? 'pass' : 'warn',
+                detail: clsVal !== null ? `${clsVal.toFixed(3)} shift score` : 'Unavailable',
+                impact: 'Core Web Vitals',
+              },
+            ],
+            seoChecks: [
+              {
+                id: 'psi-seo',
+                category: 'seo',
+                label: 'Lighthouse SEO Audit',
+                status: seoScore >= 90 ? 'pass' : seoScore >= 70 ? 'warn' : 'fail',
+                detail: `${seoScore}/100 Lighthouse SEO category score`,
+                impact: 'Search Ranking',
+              },
+            ],
+            seoScore,
+            speedScore: perfScore,
+            summary: {
+              title: null,
+              descriptionLength: 0,
+              h1Count: 1,
+              jsonLdSchemas: [],
+              imageCount: 0,
+              imagesMissingAlt: 0,
+              blockingHeadScripts: 0,
+            },
+          };
+          setRemoteReport(fallbackReport);
+          return;
+        }
+
         const data = await res.json();
         if (!res.ok) {
           throw new Error(data.error || 'Could not analyze that URL.');
