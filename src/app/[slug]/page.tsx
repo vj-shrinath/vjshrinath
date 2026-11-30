@@ -5,20 +5,21 @@ import Footer from '@/components/layout/Footer';
 import Breadcrumbs from '@/components/shared/Breadcrumbs';
 import WhatsAppCTA from '@/components/shared/WhatsAppCTA';
 import ProjectCard from '@/components/shared/ProjectCard';
-import SectionTitle from '@/components/shared/SectionTitle';
-import FAQSection from '@/components/sections/FAQSection';
-import { services, getServiceBySlug, getProjectsByService, CONTACT, homepageFaqs } from '@/data/portfolio';
+import LocationLandingContent from '@/components/sections/LocationLandingContent';
+import GlobalLandingContent from '@/components/sections/GlobalLandingContent';
+import { services, getServiceBySlug, getProjectsByService, CONTACT } from '@/data/portfolio';
+import { citySeoPages, globalSeoPages, getCitySeoPageBySlug, getGlobalSeoPageBySlug, ALL_SEO_AREA_SERVED } from '@/data/seo-pages';
 import { CheckCircle, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
-// Static page generation for all service slugs
 export function generateStaticParams() {
-  return services.map((service) => ({
-    slug: service.slug,
-  }));
+  return [
+    ...services.map((service) => ({ slug: service.slug })),
+    ...citySeoPages.map((city) => ({ slug: city.slug })),
+    ...globalSeoPages.map((globalPage) => ({ slug: globalPage.slug })),
+  ];
 }
 
-// Prevent Next.js from trying to dynamically generate unknown slugs (like /sw.js)
 export const dynamicParams = false;
 
 type PageProps = {
@@ -28,58 +29,114 @@ type PageProps = {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const resolvedParams = await params;
   const service = getServiceBySlug(resolvedParams.slug);
-  if (!service) return {};
-
-  return {
-    title: service.metaTitle,
-    description: service.metaDescription,
-    alternates: {
-      canonical: `${CONTACT.baseUrl}/${service.slug}`,
-    },
-    openGraph: {
+  if (service) {
+    return {
       title: service.metaTitle,
       description: service.metaDescription,
-      url: `${CONTACT.baseUrl}/${service.slug}`,
-      type: 'website',
-    },
-  };
+      keywords: [service.primaryKeyword, ...service.secondaryKeywords],
+      alternates: { canonical: `${CONTACT.baseUrl}/${service.slug}` },
+      openGraph: {
+        title: service.metaTitle,
+        description: service.metaDescription,
+        url: `${CONTACT.baseUrl}/${service.slug}`,
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: service.metaTitle,
+        description: service.metaDescription,
+      },
+    };
+  }
+
+  const cityPage = getCitySeoPageBySlug(resolvedParams.slug);
+  if (cityPage) {
+    return {
+      title: cityPage.metaTitle,
+      description: cityPage.metaDescription,
+      keywords: [cityPage.primaryKeyword, ...cityPage.secondaryKeywords],
+      alternates: { canonical: `${CONTACT.baseUrl}/${cityPage.slug}` },
+      openGraph: {
+        title: cityPage.metaTitle,
+        description: cityPage.metaDescription,
+        url: `${CONTACT.baseUrl}/${cityPage.slug}`,
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: cityPage.metaTitle,
+        description: cityPage.metaDescription,
+      },
+    };
+  }
+
+  const globalPage = getGlobalSeoPageBySlug(resolvedParams.slug);
+  if (globalPage) {
+    return {
+      title: globalPage.metaTitle,
+      description: globalPage.metaDescription,
+      keywords: [globalPage.primaryKeyword, ...globalPage.secondaryKeywords],
+      alternates: { canonical: `${CONTACT.baseUrl}/${globalPage.slug}` },
+      openGraph: {
+        title: globalPage.metaTitle,
+        description: globalPage.metaDescription,
+        url: `${CONTACT.baseUrl}/${globalPage.slug}`,
+        type: 'website',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: globalPage.metaTitle,
+        description: globalPage.metaDescription,
+      },
+    };
+  }
+
+  return {};
 }
 
 export default async function ServicePage({ params }: PageProps) {
   const resolvedParams = await params;
+
+  const cityPage = getCitySeoPageBySlug(resolvedParams.slug);
+  if (cityPage) {
+    return <LocationLandingContent page={cityPage} />;
+  }
+
+  const globalPage = getGlobalSeoPageBySlug(resolvedParams.slug);
+  if (globalPage) {
+    return <GlobalLandingContent page={globalPage} />;
+  }
+
   const service = getServiceBySlug(resolvedParams.slug);
   if (!service) notFound();
 
   const relatedProjects = getProjectsByService(service.slug);
-  const otherServices = services.filter(s => s.slug !== service.slug);
+  const otherServices = services.filter((s) => s.slug !== service.slug);
   const Icon = service.icon;
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-[#0b0d14]">
       <Header />
-      <main className="flex-grow pt-28">
+      <main className="flex-grow pt-24">
         {/* Hero */}
-        <section className="pb-16 relative overflow-hidden">
-          <div className="absolute inset-0 z-0" aria-hidden="true">
-            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/15 rounded-full blur-[120px]" />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[30%] bg-accent/15 rounded-full blur-[120px]" />
-          </div>
+        <section className="pb-16 pt-6 border-b border-white/[0.06]">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <Breadcrumbs
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Services', href: '/#services' },
+                { label: service.title },
+              ]}
+            />
 
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <Breadcrumbs items={[
-              { label: 'Home', href: '/' },
-              { label: 'Services', href: '/#services' },
-              { label: service.title },
-            ]} />
-
-            <div className="max-w-4xl">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
-                <Icon className="h-7 w-7 text-primary" />
+            <div className="max-w-3xl">
+              <div className="w-10 h-10 rounded-lg bg-[#11141c] border border-white/[0.08] flex items-center justify-center mb-5">
+                <Icon className="h-5 w-5 text-[#a3a9b8]" strokeWidth={1.5} />
               </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-black font-headline mb-6 tracking-tight text-white">
+              <h1 className="text-4xl md:text-5xl font-semibold font-headline mb-5 tracking-[-0.02em] text-[#eef0f5] leading-[1.1]">
                 {service.h1}
               </h1>
-              <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-3xl mb-10">
+              <p className="text-lg text-[#a3a9b8] leading-relaxed mb-8">
                 {service.heroSubtext}
               </p>
               <div className="flex flex-wrap gap-4">
@@ -92,9 +149,10 @@ export default async function ServicePage({ params }: PageProps) {
                 />
                 <Link
                   href="/contact"
-                  className="inline-flex items-center justify-center gap-2 h-14 px-8 text-base rounded-full border border-primary/20 text-foreground hover:bg-primary/5 font-medium transition-all"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-6 text-base rounded-lg bg-[#1a1e28] hover:bg-[#232836] border border-white/[0.1] text-[#eef0f5] font-medium transition-colors whitespace-nowrap"
                 >
-                  Send Project Enquiry <ArrowRight className="h-4 w-4" />
+                  <span>Send Project Enquiry</span>
+                  <ArrowRight className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
                 </Link>
               </div>
             </div>
@@ -102,15 +160,17 @@ export default async function ServicePage({ params }: PageProps) {
         </section>
 
         {/* Who Is This For */}
-        <section className="py-16 bg-indigo-50 dark:bg-indigo-900/10">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold font-headline mb-8">Who Is This For?</h2>
-              <ul className="space-y-4">
+        <section className="py-16 bg-[#0e1119] border-b border-white/[0.06]">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-4xl">
+              <h2 className="text-2xl md:text-3xl font-semibold font-headline text-[#eef0f5] mb-6">
+                Who Is This For
+              </h2>
+              <ul className="space-y-3">
                 {service.whoIsItFor.map((item, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-foreground text-lg">{item}</span>
+                  <li key={i} className="flex items-start gap-3 p-4 rounded-xl bg-[#11141c] border border-white/[0.08]">
+                    <CheckCircle className="h-4 w-4 text-primary mt-1 shrink-0" strokeWidth={1.75} />
+                    <span className="text-[#eef0f5] text-sm md:text-base">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -119,60 +179,63 @@ export default async function ServicePage({ params }: PageProps) {
         </section>
 
         {/* Problems Solved */}
-        <section className="py-16 bg-background">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold font-headline mb-8">Problems I Solve</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {service.problemsSolved.map((problem, i) => (
-                  <div key={i} className="p-6 rounded-2xl glass-dark border border-white/5">
-                    <p className="text-foreground">{problem}</p>
-                  </div>
-                ))}
-              </div>
+        <section className="py-16 bg-[#0b0d14] border-b border-white/[0.06]">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl md:text-3xl font-semibold font-headline text-[#eef0f5] mb-8">
+              Problems I Solve
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+              {service.problemsSolved.map((problem, i) => (
+                <div key={i} className="p-5 rounded-xl bg-[#11141c] border border-white/[0.08]">
+                  <p className="text-sm md:text-base text-[#a3a9b8]">{problem}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
         {/* What I Deliver */}
-        <section className="py-16 bg-indigo-50 dark:bg-indigo-900/10">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold font-headline mb-8">What You Get</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {service.features.map((feature, i) => (
-                  <div key={i} className="flex items-start gap-3 p-4 rounded-xl hover:bg-primary/5 transition-colors">
-                    <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                    <span className="text-foreground">{feature}</span>
-                  </div>
-                ))}
-              </div>
+        <section className="py-16 bg-[#0e1119] border-b border-white/[0.06]">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl md:text-3xl font-semibold font-headline text-[#eef0f5] mb-8">
+              What You Get
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+              {service.features.map((feature, i) => (
+                <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-[#11141c] border border-white/[0.08]">
+                  <CheckCircle className="h-4 w-4 text-primary mt-1 shrink-0" strokeWidth={1.75} />
+                  <span className="text-sm md:text-base text-[#eef0f5]">{feature}</span>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
         {/* Technologies */}
-        <section className="py-16 bg-background">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold font-headline mb-8">Technologies</h2>
-              <div className="flex flex-wrap gap-3">
-                {service.technologies.map((tech) => (
-                  <span key={tech} className="px-5 py-2.5 rounded-full text-sm font-medium bg-primary/10 text-primary border border-primary/20">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
+        <section className="py-16 bg-[#0b0d14] border-b border-white/[0.06]">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl md:text-3xl font-semibold font-headline text-[#eef0f5] mb-4">
+              Technologies
+            </h2>
+            <p className="text-sm md:text-base font-mono text-[#a3a9b8] flex flex-wrap items-center gap-x-3 gap-y-2">
+              {service.technologies.map((tech, idx) => (
+                <span key={tech} className="inline-flex items-center gap-3">
+                  {idx > 0 && <span className="text-[#7a8296]" aria-hidden="true">·</span>}
+                  <span>{tech}</span>
+                </span>
+              ))}
+            </p>
           </div>
         </section>
 
         {/* Related Projects */}
         {relatedProjects.length > 0 && (
-          <section className="py-16 bg-indigo-50 dark:bg-indigo-900/10">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-              <h2 className="text-3xl font-bold font-headline mb-10 text-center">Relevant Projects</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <section className="py-16 bg-[#0e1119] border-b border-white/[0.06]">
+            <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+              <h2 className="text-2xl md:text-3xl font-semibold font-headline text-[#eef0f5] mb-8">
+                Relevant Projects
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {relatedProjects.slice(0, 3).map((project) => (
                   <ProjectCard key={project.title} {...project} />
                 ))}
@@ -182,54 +245,57 @@ export default async function ServicePage({ params }: PageProps) {
         )}
 
         {/* CTA */}
-        <section className="py-20 bg-background relative overflow-hidden">
-          <div className="absolute inset-0 z-0" aria-hidden="true">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[50%] h-[50%] bg-primary/10 rounded-full blur-[120px]" />
-          </div>
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <h2 className="text-3xl md:text-4xl font-black font-headline mb-6">
-              Ready to get started?
-            </h2>
-            <p className="text-lg text-muted-foreground mb-10 max-w-xl mx-auto">
-              Let&apos;s discuss your project. Reach out on WhatsApp for a quick conversation.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <WhatsAppCTA
-                text={service.ctaText}
-                message={service.whatsappMessage}
-                variant="primary"
-                size="lg"
-                id={`${service.slug}-bottom-whatsapp`}
-              />
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-2 h-14 px-8 text-base rounded-full border border-primary/20 text-foreground hover:bg-primary/5 font-medium transition-all"
-              >
-                Send Project Enquiry
-              </Link>
+        <section className="py-20 bg-[#0b0d14] border-b border-white/[0.06]">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="p-8 md:p-10 rounded-2xl bg-[#11141c] border border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div>
+                <h2 className="text-2xl md:text-3xl font-semibold font-headline text-[#eef0f5] mb-2">
+                  Ready to get started?
+                </h2>
+                <p className="text-base text-[#a3a9b8]">
+                  Reach out on WhatsApp or send your project brief for a direct estimate.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 shrink-0">
+                <WhatsAppCTA
+                  text={service.ctaText}
+                  message={service.whatsappMessage}
+                  variant="primary"
+                  size="lg"
+                  id={`${service.slug}-bottom-whatsapp`}
+                />
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-6 text-base rounded-lg bg-[#1a1e28] hover:bg-[#232836] border border-white/[0.1] text-[#eef0f5] font-medium transition-colors"
+                >
+                  Send Project Enquiry
+                </Link>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Related Services */}
-        <section className="py-16 bg-indigo-50 dark:bg-indigo-900/10">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-bold font-headline mb-8 text-center">Other Services</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
+        {/* Other Services */}
+        <section className="py-16 bg-[#0e1119]">
+          <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl font-semibold font-headline text-[#eef0f5] mb-8">
+              Other Services
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {otherServices.map((s) => {
                 const SIcon = s.icon;
                 return (
                   <Link
                     key={s.slug}
                     href={`/${s.slug}`}
-                    className="flex items-center gap-4 p-5 rounded-2xl glass-dark border border-white/5 hover:border-primary/20 transition-all group"
+                    className="flex items-center gap-3.5 p-4 rounded-xl bg-[#11141c] border border-white/[0.08] hover:border-white/[0.16] transition-colors group"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors flex-shrink-0">
-                      <SIcon className="h-5 w-5 text-primary" />
+                    <div className="w-9 h-9 rounded-lg bg-[#1a1e28] border border-white/[0.06] flex items-center justify-center shrink-0">
+                      <SIcon className="h-4 w-4 text-[#a3a9b8] group-hover:text-primary transition-colors" strokeWidth={1.5} />
                     </div>
-                    <div>
-                      <h3 className="font-bold text-white group-hover:text-primary transition-colors">{s.shortTitle}</h3>
-                      <p className="text-xs text-muted-foreground">{s.primaryKeyword}</p>
+                    <div className="min-w-0">
+                      <h3 className="font-medium text-sm text-[#eef0f5] group-hover:text-white truncate">{s.shortTitle}</h3>
+                      <p className="text-xs text-[#7a8296] truncate">{s.primaryKeyword}</p>
                     </div>
                   </Link>
                 );
@@ -238,7 +304,6 @@ export default async function ServicePage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* Service Schema */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -252,10 +317,10 @@ export default async function ServicePage({ params }: PageProps) {
                 name: 'Vijay Gopal Shrinath',
                 url: CONTACT.baseUrl,
               },
-              areaServed: {
-                '@type': 'Country',
-                name: 'India',
-              },
+              areaServed: ALL_SEO_AREA_SERVED.map((area) => ({
+                '@type': 'Place',
+                name: area,
+              })),
               url: `${CONTACT.baseUrl}/${service.slug}`,
             }),
           }}

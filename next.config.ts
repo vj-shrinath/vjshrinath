@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: false,
   },
-  output: 'export', // required for static site export
+  output: 'standalone',
   images: {
     unoptimized: true, // disable Next.js image optimization (fixes /_next/image issue)
     remotePatterns: [

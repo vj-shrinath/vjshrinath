@@ -4,14 +4,17 @@ import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/sections/HeroSection';
 import ServicesSection from '@/components/sections/ServicesSection';
 import ProjectsSection from '@/components/sections/ProjectsSection';
+import WebVitalsSection from '@/components/sections/WebVitalsSection';
 import WhyMeSection from '@/components/sections/WhyMeSection';
 import SkillsSection from '@/components/sections/SkillsSection';
 import ProcessSection from '@/components/sections/ProcessSection';
 import CertificationsSection from '@/components/sections/CertificationsSection';
 import RecommendationsSection from '@/components/sections/RecommendationsSection';
 import FAQSection from '@/components/sections/FAQSection';
+import ServiceAreasSection from '@/components/sections/ServiceAreasSection';
 import FinalCTASection from '@/components/sections/FinalCTASection';
 import ContactSection from '@/components/sections/ContactSection';
+import ScrollReveal from '@/components/shared/ScrollReveal';
 import WhatsAppCTA from '@/components/shared/WhatsAppCTA';
 import { WHATSAPP_MESSAGES } from '@/data/portfolio';
 
@@ -36,25 +39,53 @@ export default function HomePage() {
         {/* 1. Hero */}
         <HeroSection />
         {/* 2. Services */}
-        <ServicesSection />
+        <ScrollReveal>
+          <ServicesSection />
+        </ScrollReveal>
         {/* 3. Selected Projects */}
-        <ProjectsSection />
-        {/* 4. Why Work With Me */}
-        <WhyMeSection />
+        <ScrollReveal>
+          <ProjectsSection />
+        </ScrollReveal>
+        {/* 4. Core Web Vitals & SEO Health */}
+        <ScrollReveal>
+          <WebVitalsSection />
+        </ScrollReveal>
+        {/* 5. Why Work With Me */}
+        <ScrollReveal>
+          <WhyMeSection />
+        </ScrollReveal>
         {/* 5. Technology Stack */}
-        <SkillsSection />
+        <ScrollReveal>
+          <SkillsSection />
+        </ScrollReveal>
         {/* 6. Development Process */}
-        <ProcessSection />
+        <ScrollReveal>
+          <ProcessSection />
+        </ScrollReveal>
         {/* 7. Certifications */}
-        <CertificationsSection />
+        <ScrollReveal>
+          <CertificationsSection />
+        </ScrollReveal>
         {/* 8. Testimonials/Proof */}
-        <RecommendationsSection />
+        <ScrollReveal>
+          <RecommendationsSection />
+        </ScrollReveal>
         {/* 9. FAQ */}
-        <FAQSection />
-        {/* 10. Final CTA */}
-        <FinalCTASection />
-        {/* 11. Contact */}
-        <ContactSection />
+        <ScrollReveal>
+          <FAQSection />
+        </ScrollReveal>
+        {/* 10. Maharashtra, India & Global Service Areas */}
+        <ScrollReveal>
+          <ServiceAreasSection />
+        </ScrollReveal>
+        {/* 11. Final CTA */}
+        <ScrollReveal>
+          <FinalCTASection />
+        </ScrollReveal>
+        {/* 12. Contact */}
+        <ScrollReveal>
+          <ContactSection />
+        </ScrollReveal>
       </main>
       <Footer />
       {/* Floating WhatsApp CTA for mobile */}

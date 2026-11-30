@@ -1,56 +1,57 @@
-"use client";
 import SectionTitle from '@/components/shared/SectionTitle';
-import { Quote, User, Building, ExternalLink } from 'lucide-react';
+import { ExternalLink, User } from 'lucide-react';
 import Link from 'next/link';
-import { Button } from '../ui/button';
-import { motion } from 'framer-motion';
 import { recommendations } from '@/data/portfolio';
 
 export default function RecommendationsSection() {
   return (
-    <section id="recommendations" className="py-24 bg-indigo-50 dark:bg-indigo-900/10 relative overflow-hidden" aria-label="Recommendations">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionTitle subtitle="What others have said about working with me.">Recommendations</SectionTitle>
-        
-        <div className="max-w-4xl mx-auto">
-          {recommendations.map((rec, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="relative p-8 md:p-12 rounded-[2rem] glass-dark border border-white/5 shadow-2xl overflow-hidden"
-            >
-              <Quote className="absolute top-8 right-8 h-16 w-16 text-primary/10 -rotate-12" aria-hidden="true" />
-              
-              <div className="relative z-10">
-                <blockquote className="text-xl md:text-2xl text-white/90 font-sans leading-relaxed italic mb-10">
-                  &ldquo;{rec.text}&rdquo;
-                </blockquote>
-                
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-t border-white/10 pt-8">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center" aria-hidden="true">
-                      <User className="text-white h-7 w-7" />
-                    </div>
-                    <div>
-                      <cite className="text-xl font-bold text-white font-headline not-italic">{rec.author}</cite>
-                      <p className="text-primary text-sm font-semibold flex items-center gap-2">
-                        <Building className="h-4 w-4" /> {rec.title}, {rec.company}
-                      </p>
-                    </div>
-                  </div>
+    <section id="recommendations" className="py-20 md:py-24 bg-[#0b0d14]" aria-label="Recommendations">
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle subtitle="Feedback from leadership I have worked with.">
+          Recommendations
+        </SectionTitle>
 
-                  {rec.url && (
-                    <Button asChild variant="outline" className="rounded-full border-white/10 hover:bg-white/5 text-white/70 hover:text-white">
-                      <Link href={rec.url} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="mr-2 h-4 w-4" /> View Original
-                      </Link>
-                    </Button>
-                  )}
+        <div className="max-w-4xl space-y-6">
+          {recommendations.map((rec, index) => (
+            <div
+              key={index}
+              className="p-6 md:p-8 rounded-xl bg-[#11141c] border border-white/[0.08]"
+            >
+              <blockquote className="text-base md:text-lg text-[#eef0f5] font-sans leading-relaxed mb-6">
+                &ldquo;{rec.text}&rdquo;
+              </blockquote>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/[0.06] pt-6">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-10 h-10 rounded-lg bg-[#1a1e28] border border-white/[0.08] flex items-center justify-center shrink-0"
+                    aria-hidden="true"
+                  >
+                    <User className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <cite className="text-sm font-semibold text-[#eef0f5] font-headline not-italic block">
+                      {rec.author}
+                    </cite>
+                    <p className="text-xs text-[#7a8296]">
+                      {rec.title} · {rec.company}
+                    </p>
+                  </div>
                 </div>
+
+                {rec.url && (
+                  <Link
+                    href={rec.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#1a1e28] hover:bg-[#232836] border border-white/[0.08] text-xs font-medium text-[#a3a9b8] hover:text-[#eef0f5] transition-colors whitespace-nowrap self-start sm:self-auto"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    <span>View letter</span>
+                  </Link>
+                )}
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

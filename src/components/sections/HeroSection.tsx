@@ -1,151 +1,135 @@
 "use client";
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowDown, Github, Linkedin, Mail, ArrowRight, Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowRight, Play } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import WhatsAppCTA from '@/components/shared/WhatsAppCTA';
 import ProjectStoryViewer from '@/components/shared/ProjectStoryViewer';
 import { CONTACT, WHATSAPP_MESSAGES, featuredProjects } from '@/data/portfolio';
 
 export default function HeroSection() {
   const [isStoryOpen, setIsStoryOpen] = useState(false);
-  return (
-    <section id="hero" className="min-h-[100svh] flex items-center justify-center relative overflow-hidden pt-40 pb-20" aria-label="Introduction">
-      {/* 3D-like Glowing Orbs Background */}
-      <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <motion.div 
-          animate={{ x: [0, 50, 0], y: [0, 30, 0] }} 
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-[-10%] left-[-5%] w-[50vw] h-[50vw] max-w-[600px] max-h-[600px] bg-primary/20 rounded-full blur-[120px]" 
-        />
-        <motion.div 
-          animate={{ x: [0, -50, 0], y: [0, -30, 0] }} 
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-[-10%] right-[-5%] w-[40vw] h-[40vw] max-w-[500px] max-h-[500px] bg-accent/20 rounded-full blur-[120px]" 
-        />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-soft-light pointer-events-none" />
-      </div>
+  const shouldReduceMotion = useReducedMotion();
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="flex flex-col items-center">
-          
+  return (
+    <section
+      id="hero"
+      className="pt-28 pb-20 md:pt-36 md:pb-24 bg-[#0b0d14] border-b border-white/[0.06]"
+      aria-label="Introduction"
+    >
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          {/* Left Column: Editorial Typographic Hierarchy */}
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="mb-8"
+            transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 flex flex-col justify-center"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md shadow-lg">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium tracking-wide text-foreground/90 uppercase">Available for new projects</span>
+            <p className="text-xs font-mono text-[#7a8296] mb-5">
+              Vijay Gopal Shrinath · Pune, India · Available for projects
+            </p>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold font-headline leading-[1.08] tracking-[-0.025em] text-[#eef0f5] mb-6 max-w-2xl">
+              Websites, SaaS products, and mobile apps built to ship.
+            </h1>
+
+            <p className="text-base md:text-lg text-[#a3a9b8] leading-relaxed max-w-xl mb-8">
+              I work directly with businesses across Maharashtra, startups across India, and remote product teams worldwide using React, Next.js, Node.js, and Flutter.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 mb-10">
+              <WhatsAppCTA
+                text="Start a Project"
+                message={WHATSAPP_MESSAGES.general}
+                variant="primary"
+                size="lg"
+                id="hero-whatsapp-cta"
+              />
+              <Link
+                href="#projects"
+                className="inline-flex items-center justify-center gap-2 h-12 px-6 text-base font-medium rounded-lg bg-[#1a1e28] hover:bg-[#232836] border border-white/[0.1] text-[#eef0f5] transition-colors duration-150 whitespace-nowrap"
+              >
+                <span>View Projects</span>
+                <ArrowRight className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#7a8296] pt-6 border-t border-white/[0.06]">
+              <a
+                href={CONTACT.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#eef0f5] transition-colors"
+              >
+                GitHub
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={CONTACT.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#eef0f5] transition-colors"
+              >
+                LinkedIn
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className="hover:text-[#eef0f5] transition-colors"
+              >
+                {CONTACT.email}
+              </a>
             </div>
           </motion.div>
 
+          {/* Right Column: Clean Framed Portrait + Project Highlights Trigger */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut", delay: 0.1 }}
-            className="relative mb-12 group"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.4,
+              delay: shouldReduceMotion ? 0 : 0.06,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="lg:col-span-5 flex"
           >
-            <div className="absolute inset-0 bg-gradient-to-tr from-primary to-accent rounded-full blur-2xl opacity-30 group-hover:opacity-60 transition-opacity duration-700" />
-            
-            {/* Instagram-style Story Button */}
-            <button 
-              onClick={() => setIsStoryOpen(true)}
-              className="relative p-[4px] rounded-full bg-gradient-to-tr from-pink-500 via-purple-500 to-orange-500 hover:scale-105 transition-transform duration-300 shadow-xl focus:outline-none focus:ring-4 focus:ring-primary/40 group-hover:from-pink-400 group-hover:to-orange-400"
-              aria-label="View Projects Story"
-            >
-              <div className="p-1.5 rounded-full bg-background relative z-10 w-full h-full flex items-center justify-center">
+            <div className="w-full bg-[#11141c] border border-white/[0.08] rounded-2xl p-4 flex flex-col justify-between">
+              <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:flex-1 min-h-[260px] rounded-xl overflow-hidden bg-[#0b0d14] border border-white/[0.06]">
                 <Image
                   src="/profile-photo.jpeg"
-                  alt="Vijay Gopal Shrinath — Freelance Web Developer in India"
-                  width={180}
-                  height={180}
-                  className="rounded-full object-cover w-32 h-32 md:w-40 md:h-40"
+                  alt="Vijay Gopal Shrinath — Freelance Web Developer in Pune, India"
+                  fill
+                  className="object-cover object-top"
                   priority
                 />
               </div>
-            </button>
-            <motion.div 
-              animate={{ rotate: 360 }}
-              transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-              className="absolute -inset-6 border border-dashed border-primary/40 rounded-full pointer-events-none" 
-              aria-hidden="true"
-            />
-          </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-center w-full max-w-4xl mx-auto"
-          >
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[6rem] font-black leading-[1.1] mb-6 font-headline tracking-tighter drop-shadow-sm">
-              <span className="text-foreground inline-block">Vijay</span>{' '}
-              <span className="text-gradient inline-block">Shrinath</span>
-            </h1>
-            
-            <h2 className="text-xl md:text-2xl font-light tracking-widest uppercase text-muted-foreground mb-8">
-              Freelance Web Developer
-            </h2>
-            
-            <p className="text-lg md:text-2xl text-foreground/70 mb-12 max-w-3xl mx-auto leading-relaxed balance-text">
-              I sculpt <strong className="font-semibold text-foreground">fast, scalable websites</strong> and <strong className="font-semibold text-foreground">web applications</strong> for businesses, startups, and visionary founders — engineered to convert and scale.
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-16 w-full max-w-md mx-auto sm:max-w-none"
-          >
-            <WhatsAppCTA 
-              text="Start a Project" 
-              message={WHATSAPP_MESSAGES.general}
-              variant="primary" 
-              size="lg"
-              id="hero-whatsapp-cta"
-              className="w-full sm:w-auto min-w-[220px]"
-            />
-            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto min-w-[220px] h-14 px-8 text-lg font-semibold rounded-full border-white/20 bg-white/5 hover:bg-white/10 backdrop-blur-md shadow-lg transition-all hover:scale-105 hover:border-white/40">
-              <Link href="#projects">
-                View Showcase <ArrowRight className="ml-2 h-5 w-5 opacity-70" />
-              </Link>
-            </Button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.6 }}
-            className="flex items-center gap-8 py-4 px-8 rounded-full glass border border-white/10"
-          >
-            <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-all hover:scale-110" aria-label="GitHub profile">
-              <Github className="w-6 h-6" />
-            </a>
-            <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-all hover:scale-110" aria-label="LinkedIn profile">
-              <Linkedin className="w-6 h-6" />
-            </a>
-            <a href={`mailto:${CONTACT.email}`} className="text-muted-foreground hover:text-primary transition-all hover:scale-110" aria-label="Email">
-              <Mail className="w-6 h-6" />
-            </a>
+              <div className="pt-4 mt-4 border-t border-white/[0.06] flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#eef0f5] truncate">
+                    Selected Work Highlights
+                  </p>
+                  <p className="text-xs font-mono text-[#7a8296] tabular-nums truncate">
+                    {featuredProjects.length} shipped products · Web &amp; Mobile
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsStoryOpen(true)}
+                  className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-[#1a1e28] hover:bg-[#232836] border border-white/[0.08] text-xs font-medium text-[#eef0f5] transition-colors duration-150 whitespace-nowrap shrink-0"
+                  aria-label="Open interactive project highlights"
+                >
+                  <Play className="h-3.5 w-3.5 text-primary" strokeWidth={1.75} />
+                  <span>Preview</span>
+                </button>
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>
 
-      <motion.div 
-        animate={{ y: [0, 15, 0], opacity: [0.3, 0.8, 0.3] }}
-        transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
-        aria-hidden="true"
-      >
-        <ArrowDown className="h-8 w-8 text-muted-foreground" strokeWidth={1.5} />
-      </motion.div>
-
-      {/* Full Screen Story Viewer overlay */}
       <ProjectStoryViewer
         projects={featuredProjects}
         isOpen={isStoryOpen}

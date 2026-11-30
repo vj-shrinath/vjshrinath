@@ -1,91 +1,80 @@
-"use client";
 import SectionTitle from '@/components/shared/SectionTitle';
 import { Mail } from 'lucide-react';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
 import ProjectEnquiryForm from '../shared/ContactForm';
-import WhatsAppCTA, { WhatsAppSvg } from '../shared/WhatsAppCTA';
+import { WhatsAppSvg } from '../shared/WhatsAppCTA';
 import { CONTACT, WHATSAPP_MESSAGES } from '@/data/portfolio';
 
 export default function ContactSection() {
   return (
-    <section id="contact" className="py-24 bg-background relative overflow-hidden" aria-label="Contact">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <SectionTitle subtitle="Have a project in mind? Let's discuss how I can help.">
+    <section id="contact" className="py-20 md:py-24 bg-[#0b0d14]" aria-label="Contact">
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle subtitle="Share your goals, timeline, and scope. I typically reply within a few hours.">
           Tell Me About Your Project
         </SectionTitle>
-        
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12 items-start">
+
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-start">
           {/* Contact Details */}
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="lg:col-span-2 space-y-8"
-          >
-            <div className="space-y-4">
-              <h3 className="text-2xl font-bold font-headline text-white">
-                Let&apos;s build something great together.
-              </h3>
-              <p className="text-muted-foreground text-base leading-relaxed">
-                Whether you need a custom website, a web application, or a mobile app — 
-                reach out and I&apos;ll get back to you within a few hours.
-              </p>
-            </div>
+          <div className="lg:col-span-2 space-y-6">
+            <div className="p-6 rounded-xl bg-[#11141c] border border-white/[0.08] space-y-6">
+              <div>
+                <h3 className="text-lg font-semibold font-headline text-[#eef0f5] mb-2">
+                  Direct Contact
+                </h3>
+                <p className="text-[#a3a9b8] text-sm leading-relaxed">
+                  Reach out directly for websites, custom web apps, SaaS MVPs, or Flutter mobile projects.
+                </p>
+              </div>
 
-            <div className="space-y-5">
-              {/* WhatsApp — Primary */}
-              <div className="flex items-center gap-4 group">
-                <div className="w-12 h-12 rounded-2xl bg-[#25D366]/10 flex items-center justify-center group-hover:bg-[#25D366]/20 transition-colors">
-                  <WhatsAppSvg className="h-5 w-5 text-[#25D366]" />
+              <div className="space-y-4 pt-4 border-t border-white/[0.06]">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-[#1a1e28] border border-white/[0.06] flex items-center justify-center shrink-0">
+                    <WhatsAppSvg className="h-4 w-4 text-[#4cc38a]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs text-[#7a8296]">WhatsApp</p>
+                    <a
+                      href={CONTACT.whatsappUrl(WHATSAPP_MESSAGES.general)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-medium text-[#eef0f5] hover:text-primary transition-colors tabular-nums"
+                    >
+                      +91 86684 39274
+                    </a>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">WhatsApp (Fastest)</p>
-                  <a 
-                    href={CONTACT.whatsappUrl(WHATSAPP_MESSAGES.general)} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-base text-white hover:text-[#25D366] transition-colors font-medium"
-                  >
-                    +91 86684 39274
-                  </a>
+
+                <div className="flex items-center gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-[#1a1e28] border border-white/[0.06] flex items-center justify-center shrink-0">
+                    <Mail className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs text-[#7a8296]">Email</p>
+                    <a
+                      href={`mailto:${CONTACT.email}`}
+                      className="text-sm font-medium text-[#eef0f5] hover:text-primary transition-colors break-all"
+                    >
+                      {CONTACT.email}
+                    </a>
+                  </div>
                 </div>
               </div>
 
-              {/* Email */}
-              <div className="flex items-center gap-4 group">
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                  <Mail className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Email</p>
-                  <a href={`mailto:${CONTACT.email}`} className="text-base text-white hover:text-primary transition-colors font-medium">
-                    {CONTACT.email}
-                  </a>
-                </div>
+              <div className="pt-4 border-t border-white/[0.06] space-y-1">
+                <p className="text-xs text-[#7a8296]">Location</p>
+                <p className="text-sm font-medium text-[#eef0f5]">{CONTACT.location}</p>
+                <p className="text-xs text-[#a3a9b8]">
+                  Available across Maharashtra, India, and remote worldwide.
+                </p>
               </div>
             </div>
-
-            <div className="pt-4">
-              <p className="text-sm text-muted-foreground mb-2">Based in:</p>
-              <p className="text-white font-medium">{CONTACT.location}</p>
-              <p className="text-sm text-muted-foreground mt-1">Available for projects across India and internationally.</p>
-            </div>
-          </motion.div>
+          </div>
 
           {/* Project Enquiry Form */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="lg:col-span-3 p-8 md:p-10 rounded-[2.5rem] glass-card"
-          >
+          <div className="lg:col-span-3 p-6 md:p-8 rounded-2xl bg-[#11141c] border border-white/[0.08]">
             <ProjectEnquiryForm />
-          </motion.div>
+          </div>
         </div>
       </div>
-
-      <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-primary/10 rounded-full blur-[100px] pointer-events-none" aria-hidden="true" />
     </section>
   );
 }

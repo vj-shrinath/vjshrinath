@@ -1,16 +1,19 @@
-"use client";
 import SectionTitle from '@/components/shared/SectionTitle';
 import SkillBadge from '@/components/shared/SkillBadge';
 import { skillsData } from '@/data/portfolio';
 
-const SkillCategory = ({ title, skills }: { title: string, skills: typeof skillsData.frontend }) => (
-  <div className="mb-10">
-    <h3 className="text-2xl font-semibold text-center mb-6 font-headline text-primary/80">{title}</h3>
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-      {skills.map((skill, index) => (
-        <div key={skill.name} className="animate-fade-in" style={{ animationDelay: `${index * 0.05 + 0.1}s` }}>
-          <SkillBadge {...skill} />
-        </div>
+const SkillCategory = ({
+  title,
+  skills,
+}: {
+  title: string;
+  skills: typeof skillsData.frontend;
+}) => (
+  <div className="space-y-4">
+    <h3 className="text-sm font-medium text-[#a3a9b8] font-headline">{title}</h3>
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+      {skills.map((skill) => (
+        <SkillBadge key={skill.name} {...skill} />
       ))}
     </div>
   </div>
@@ -18,16 +21,20 @@ const SkillCategory = ({ title, skills }: { title: string, skills: typeof skills
 
 export default function SkillsSection() {
   return (
-    <section id="skills" className="py-24 bg-background" aria-label="Technology stack">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionTitle subtitle="The technologies and tools I use to build production-ready software.">
+    <section
+      id="skills"
+      className="py-20 md:py-24 bg-[#0e1119] border-y border-white/[0.06]"
+      aria-label="Technology stack"
+    >
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle subtitle="The technologies and frameworks I use in production.">
           Technology Stack
         </SectionTitle>
-        <div className="max-w-5xl mx-auto">
+        <div className="space-y-8">
           <SkillCategory title="Frontend" skills={skillsData.frontend} />
           <SkillCategory title="Backend" skills={skillsData.backend} />
           <SkillCategory title="Databases & Cloud" skills={skillsData.databases} />
-          <SkillCategory title="Tools & Platforms" skills={skillsData.tools} />
+          <SkillCategory title="Tools & Mobile" skills={skillsData.tools} />
         </div>
       </div>
     </section>

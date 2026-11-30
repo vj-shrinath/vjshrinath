@@ -1,32 +1,26 @@
-"use client";
-import { motion } from 'framer-motion';
-import WhatsAppCTA from '@/components/shared/WhatsAppCTA';
-import { WHATSAPP_MESSAGES } from '@/data/portfolio';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import WhatsAppCTA from '@/components/shared/WhatsAppCTA';
+import { WHATSAPP_MESSAGES } from '@/data/portfolio';
 
 export default function FinalCTASection() {
   return (
-    <section className="py-24 bg-background relative overflow-hidden" aria-label="Start a project">
-      <div className="absolute inset-0 z-0" aria-hidden="true">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] bg-primary/10 rounded-full blur-[150px]" />
-      </div>
+    <section
+      className="py-20 md:py-24 bg-[#0e1119] border-y border-white/[0.06]"
+      aria-label="Start a project"
+    >
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="p-8 md:p-12 rounded-2xl bg-[#11141c] border border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-xl">
+            <h2 className="text-3xl md:text-4xl font-semibold font-headline tracking-[-0.02em] text-[#eef0f5] mb-3">
+              Have a project in mind?
+            </h2>
+            <p className="text-base md:text-lg text-[#a3a9b8] leading-relaxed">
+              Message me on WhatsApp for a direct conversation, or send your project brief through the form below.
+            </p>
+          </div>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="max-w-2xl mx-auto"
-        >
-          <h2 className="text-4xl md:text-5xl font-black font-headline mb-6 tracking-tight">
-            Have a project in mind?
-          </h2>
-          <p className="text-xl text-muted-foreground mb-10 leading-relaxed">
-            Let&apos;s build it. Reach out on WhatsApp for a quick conversation, or send me your project details through the enquiry form.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
             <WhatsAppCTA
               text="Start a Project"
               message={WHATSAPP_MESSAGES.general}
@@ -36,12 +30,13 @@ export default function FinalCTASection() {
             />
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center gap-2 h-14 px-8 text-lg rounded-full border border-primary/20 text-foreground hover:bg-primary/5 font-medium transition-all hover:scale-105"
+              className="inline-flex items-center justify-center gap-2 h-12 px-6 text-base font-medium rounded-lg bg-[#1a1e28] hover:bg-[#232836] border border-white/[0.1] text-[#eef0f5] transition-colors duration-150 whitespace-nowrap"
             >
-              Send Project Enquiry <ArrowRight className="h-5 w-5" />
+              <span>Send Enquiry</span>
+              <ArrowRight className="h-4 w-4 text-[#a3a9b8]" strokeWidth={1.5} />
             </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

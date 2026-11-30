@@ -1,6 +1,4 @@
-"use client";
 import type { LucideIcon } from 'lucide-react';
-import { motion } from 'framer-motion';
 
 interface SkillBadgeProps {
   name: string;
@@ -9,29 +7,18 @@ interface SkillBadgeProps {
   color?: string;
 }
 
-export default function SkillBadge({ name, Icon, level, color }: SkillBadgeProps) {
+export default function SkillBadge({ name, Icon, level }: SkillBadgeProps) {
   return (
-    <motion.div
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      className="p-6 rounded-2xl glass-dark border border-white/5 hover:border-primary/50 transition-all duration-300 flex flex-col items-center justify-center gap-4 group cursor-default"
-    >
-      <div className="relative">
-        <div 
-          className="absolute inset-0 blur-xl opacity-20 group-hover:opacity-40 transition-opacity"
-          style={{ backgroundColor: color || 'hsl(var(--primary))' }}
-        />
-        <Icon 
-          className="h-12 w-12 relative z-10 transition-transform duration-500 group-hover:rotate-12" 
-          style={{ color: color || 'hsl(var(--foreground))' }} 
-          aria-hidden="true" 
-        />
+    <div className="p-4 rounded-xl bg-[#11141c] border border-white/[0.08] hover:border-white/[0.16] transition-colors duration-150 flex items-center gap-3">
+      <div className="w-8 h-8 rounded-lg bg-[#1a1e28] flex items-center justify-center shrink-0">
+        <Icon className="h-4 w-4 text-[#a3a9b8]" aria-hidden="true" />
       </div>
-      
-      <div className="text-center">
-        <h3 className="text-sm font-bold font-sans text-white/90 group-hover:text-white transition-colors">{name}</h3>
-        {level && <p className="text-[10px] uppercase tracking-tighter text-muted-foreground mt-1 font-semibold">{level}</p>}
+      <div className="min-w-0">
+        <h3 className="text-sm font-medium text-[#eef0f5] truncate">{name}</h3>
+        {level && (
+          <p className="text-xs text-[#7a8296] truncate">{level}</p>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
 }

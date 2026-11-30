@@ -21,10 +21,10 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-[#0b0d14]">
       <Header />
-      <main className="flex-grow pt-28">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+      <main className="flex-grow pt-24">
+        <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-6">
           <Breadcrumbs items={[
             { label: 'Home', href: '/' },
             { label: 'Contact' },

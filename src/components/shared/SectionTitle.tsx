@@ -1,40 +1,35 @@
-"use client";
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
 
 interface SectionTitleProps extends HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   subtitle?: string;
+  align?: 'left' | 'center';
 }
 
-export default function SectionTitle({ children, subtitle, className, ...props }: SectionTitleProps) {
+export default function SectionTitle({
+  children,
+  subtitle,
+  align = 'left',
+  className,
+  ...props
+}: SectionTitleProps) {
   return (
-    <div className={cn("mb-16 text-center space-y-4", className)} {...props}>
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-      >
-        <h2 className="text-4xl md:text-6xl font-black font-headline tracking-tight">
-          {children}
-        </h2>
-        <div className="flex justify-center mt-4">
-          <div className="h-1.5 w-12 bg-primary rounded-full" />
-          <div className="ml-1 h-1.5 w-1.5 bg-accent rounded-full animate-pulse" />
-        </div>
-      </motion.div>
+    <div
+      className={cn(
+        'mb-12 space-y-3',
+        align === 'center' ? 'text-center max-w-2xl mx-auto' : 'max-w-2xl',
+        className
+      )}
+      {...props}
+    >
+      <h2 className="text-3xl md:text-4xl font-semibold font-headline tracking-[-0.02em] text-[#eef0f5]">
+        {children}
+      </h2>
       {subtitle && (
-        <motion.p 
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-lg text-muted-foreground font-sans max-w-2xl mx-auto leading-relaxed"
-        >
+        <p className="text-base text-[#a3a9b8] font-sans leading-relaxed">
           {subtitle}
-        </motion.p>
+        </p>
       )}
     </div>
   );

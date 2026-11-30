@@ -8,12 +8,12 @@ import { initializeApp, getApp, getApps } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  projectId: "vijays-digital-canvas",
-  appId: "1:1042254640017:web:c96ffbf201fccabfc2e030",
-  storageBucket: "vijays-digital-canvas.appspot.com",
-  apiKey: "AIzaSyBwCuPvnP8zZAJvkLCxwdA75KERlccSqiE",
-  authDomain: "vijays-digital-canvas.firebaseapp.com",
-  messagingSenderId: "1042254640017",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "",
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "",
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || process.env.FIREBASE_API_KEY || "",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "",
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "",
 };
 
 // Initialize Firebase

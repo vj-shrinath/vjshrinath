@@ -1,10 +1,6 @@
-"use client";
 import Image from 'next/image';
 import Link from 'next/link';
 import { ExternalLink, Github } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
 
 interface ProjectCardProps {
   title: string;
@@ -16,65 +12,75 @@ interface ProjectCardProps {
   repoUrl?: string;
 }
 
-export default function ProjectCard({ title, description, imageUrl, imageHint, tags, liveUrl, repoUrl }: ProjectCardProps) {
+export default function ProjectCard({
+  title,
+  description,
+  imageUrl,
+  imageHint,
+  tags,
+  liveUrl,
+  repoUrl,
+}: ProjectCardProps) {
+  const showLive = Boolean(liveUrl && liveUrl !== '#');
+
   return (
-    <motion.div
-      whileHover={{ y: -10 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className="group relative flex flex-col h-full overflow-hidden glass-card rounded-2xl"
-    >
-      <div className="aspect-video overflow-hidden relative">
-        <Image 
-          src={imageUrl} 
-          alt={title} 
+    <article className="group flex flex-col h-full bg-[#11141c] border border-white/[0.08] hover:border-white/[0.16] rounded-xl overflow-hidden transition-colors duration-150">
+      <div className="aspect-video overflow-hidden relative bg-[#0b0d14] border-b border-white/[0.06]">
+        <Image
+          src={imageUrl}
+          alt={title}
           fill
-          className="object-cover transition-transform duration-700 group-hover:scale-110"
-          data-ai-hint={imageHint || "technology project"}
+          referrerPolicy="no-referrer"
+          className="object-cover"
+          data-ai-hint={imageHint || 'software project preview'}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-      </div>
-      
-      <div className="p-6 flex-grow flex flex-col relative">
-        <h3 className="text-2xl font-bold mb-3 font-headline text-white group-hover:text-primary transition-colors">
-          {title}
-        </h3>
-        
-        <div className="flex flex-wrap gap-2 mb-4">
-          {tags.map((tag) => (
-            <Badge 
-              key={tag} 
-              variant="secondary" 
-              className="px-2 py-0 text-[10px] uppercase tracking-wider font-semibold bg-white/5 text-white/70 border-white/10 group-hover:border-primary/30 transition-colors"
-            >
-              {tag}
-            </Badge>
-          ))}
-        </div>
-        
-        <p className="text-muted-foreground text-sm font-sans leading-relaxed flex-grow">
-          {description}
-        </p>
-        
-        <div className="mt-6 pt-6 border-t border-white/5 flex gap-3">
-          {liveUrl && (
-            <Button asChild variant="secondary" size="sm" className="bg-primary/20 hover:bg-primary text-white border-none rounded-full px-4">
-              <Link href={liveUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="mr-2 h-3.5 w-3.5" /> Demo
-              </Link>
-            </Button>
-          )}
-          {repoUrl && (
-            <Button asChild variant="outline" size="sm" className="border-white/10 hover:border-primary hover:bg-primary/10 text-white/70 hover:text-white rounded-full px-4">
-              <Link href={repoUrl} target="_blank" rel="noopener noreferrer">
-                <Github className="mr-2 h-3.5 w-3.5" /> Code
-              </Link>
-            </Button>
-          )}
-        </div>
       </div>
 
-      {/* Hover Glow Effect */}
-      <div className="absolute -inset-px bg-gradient-to-tr from-primary/20 via-transparent to-accent/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-    </motion.div>
+      <div className="p-6 flex-grow flex flex-col">
+        <div className="text-xs font-mono text-[#7a8296] mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {tags.slice(0, 4).map((tag, index) => (
+            <span key={tag} className="inline-flex items-center gap-2">
+              {index > 0 && <span aria-hidden="true">·</span>}
+              <span>{tag}</span>
+            </span>
+          ))}
+        </div>
+
+        <h3 className="text-lg font-semibold font-headline text-[#eef0f5] mb-2.5 leading-snug">
+          {title}
+        </h3>
+
+        <p className="text-[#a3a9b8] text-sm font-sans leading-relaxed flex-grow">
+          {description}
+        </p>
+
+        {(showLive || repoUrl) && (
+          <div className="mt-5 pt-4 border-t border-white/[0.06] flex items-center gap-3">
+            {showLive && liveUrl && (
+              <Link
+                href={liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#1a1e28] hover:bg-[#232836] border border-white/[0.08] text-xs font-medium text-[#eef0f5] transition-colors duration-150 whitespace-nowrap"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-[#a3a9b8]" strokeWidth={1.5} />
+                <span>Live site</span>
+              </Link>
+            )}
+            {repoUrl && (
+              <Link
+                href={repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg hover:bg-[#1a1e28] border border-white/[0.08] text-xs font-medium text-[#a3a9b8] hover:text-[#eef0f5] transition-colors duration-150 whitespace-nowrap"
+              >
+                <Github className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Source</span>
+              </Link>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
